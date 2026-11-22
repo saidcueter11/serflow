@@ -619,6 +619,29 @@ test.describe('/personaliza', () => {
     await expect.poll(() => cuantoSobra(page)).toBeLessThan(1)
   })
 
+  // PRI-563: la foto del HTML ya se ve mientras el motor prepara la suya: sin "Cargando" encima. Al cambiar de color sí,
+  // sobre la anterior atenuada.
+  test('primera carga: con la foto ya a la vista no sale el aviso de Cargando; al cambiar de color sí', async ({ page }) => {
+    let soltar = () => {}
+    const espera = new Promise<void>((ok) => (soltar = ok))
+    // El motor espera el mapa de sombreado: mientras no llegue, la que se ve es la foto del HTML.
+    await page.route(/\/sombra-[^/]*\.webp$/, async (r) => {
+      await espera
+      await r.continue()
+    })
+    await page.goto('/personaliza')
+    const html = page.locator('.pf-pz-vista picture img')
+    await expect.poll(() => html.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)).toBe(true)
+    await expect(page.getByText('Cargando la camiseta negra…')).toHaveCount(0)
+    soltar()
+    await expect(page.getByText('Tu diseño va aquí')).toBeVisible({ timeout: 15_000 })
+
+    await page.route(/\/camiseta-blanca\.[^/]*\.webp$/, () => {})
+    await page.getByText('Blanca', { exact: true }).click()
+    await expect(page.getByText('Cargando la camiseta blanca…')).toBeVisible()
+    await page.unrouteAll({ behavior: 'ignoreErrors' })
+  })
+
   test('la foto no salta cuando el motor reemplaza a la del HTML', async ({ page }) => {
     await page.route('**/*.js', (r) => r.abort())
     await page.goto('/personaliza')

@@ -9,7 +9,7 @@ import { serviceCardSizes } from '../components/ui/ServiceCard'
 import { getActivePromos, getCategories, getDisponibles } from '../lib/products'
 import { loadCatalog } from '../lib/catalog-view'
 import { fotoDeLugar, fotoRemota } from '../lib/medios-build'
-import { ADDRESS, EMAIL, HOURS_EDITED, MAP_EMBED_URL, POSTAL_CODE, SOCIAL, WHATSAPP_DISPLAY, WHATSAPP_URL, jsonLd } from '../lib/business'
+import { ADDRESS, EMAIL, HOURS_EDITED, MAP_EMBED_URL, POSTAL_CODE, SOCIAL, WHATSAPP_DISPLAY, jsonLd } from '../lib/business'
 import { TODO_HREF } from '../lib/catalog'
 import { OG_MARCA, absoluta, geoDelMapa, rangoDePrecios } from '../lib/seo'
 import { getSiteContent } from '../lib/site-content'
@@ -174,7 +174,8 @@ const localBusinessSchema = {
   priceRange: rangoDePrecios(catalog.groups.flatMap((g) => g.items.map((it) => it.price))),
   areaServed: 'Cartagena, Colombia',
   url: absoluta('/'),
-  sameAs: [WHATSAPP_URL, ...SOCIAL.map((s) => s.url)],
+  // Solo perfiles (PRI-563): un link de wa.me no es uno. Sin redes, sin sameAs.
+  sameAs: SOCIAL.length ? SOCIAL.map((s) => s.url) : undefined,
 }
 ---
 

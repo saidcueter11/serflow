@@ -28,18 +28,36 @@ test('header "Visítanos" goes to the map', async ({ page, isMobile }) => {
   await expect(page.locator('#visitanos')).toBeInViewport()
 })
 
-test('with reduced motion the hero keeps its first photo and only its bar is full', async ({ page }) => {
+// PRI-563: con reducir movimiento el carrusel sigue, con un fundido: sin zoom ni desplazamiento. La barra de la foto
+// que se ve está llena y las demás vacías, sin irse llenando (PRI-286).
+test('with reduced motion the hero photos change with a fade, without zoom, and only the bar of the one showing is full', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto('/')
   const slides = page.locator('.hero-carousel figure')
+  // El reloj del carrusel, quieto en un instante (ms desde que arrancó).
+  const en = (ms: number) => page.evaluate((ms) => document.querySelectorAll('.hero-carousel *').forEach((el) => el.getAnimations().forEach((a) => (a.pause(), (a.currentTime = ms)))), ms)
+  await en(500)
   await expect(slides.first()).toHaveCSS('opacity', '1')
   await expect(slides.first().locator('img')).toBeVisible()
   await expect(slides.nth(1)).toHaveCSS('opacity', '0')
-  // PRI-286: la barra de la foto que se ve, llena; las de las demás, vacías (no las 4 llenas).
+  await expect(slides.first().locator('img')).toHaveCSS('animation-name', 'none')
+  // Cambian: la animación de la segunda corre y solo mueve la opacidad.
+  const props = await slides.nth(1).evaluate((f) =>
+    f.getAnimations().flatMap((a) => (a.effect as KeyframeEffect).getKeyframes().flatMap((k) => Object.keys(k).filter((p) => !['offset', 'computedOffset', 'easing', 'composite'].includes(p)))),
+  )
+  expect(new Set(props)).toEqual(new Set(['opacity']))
   const bars = page.locator('.hero-carousel .anim-bar')
   await expect(bars).toHaveCount(4)
   await expect(bars.first()).toHaveCSS('transform', 'none')
   await expect(bars.nth(1)).toHaveCSS('transform', 'matrix(0, 0, 0, 1, 0, 0)')
+  await expect(bars.first()).toHaveCSS('animation-name', /^sf-bar-quieta-/)
+
+  // Cuando le toca a la segunda: ella se ve y su barra está llena.
+  await en(6500)
+  await expect(slides.nth(1)).toHaveCSS('opacity', '1')
+  await expect(slides.first()).toHaveCSS('opacity', '0')
+  await expect(bars.nth(1)).toHaveCSS('transform', 'none')
+  await expect(bars.first()).toHaveCSS('transform', 'matrix(0, 0, 0, 1, 0, 0)')
 })
 
 // PRI-432: el carrusel se pausa con el mouse encima o con el foco del teclado, y sigue cuando se van.

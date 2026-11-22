@@ -19,7 +19,8 @@ import { dibujar, type FotoLista } from '../../lib/personaliza/motor'
  *
  * Modos: vacio (sin diseño, tocar el área abre el selector de archivos), listo, procesando (brillo de carga),
  * lento (pasaron 5 s: Seguir sin vista previa), archivo (tarjeta en vez del diseño), cargando (la foto anterior
- * atenuada mientras llega la del color nuevo), sin-senal (la foto no cargó: Reintentar pide solo la foto).
+ * atenuada mientras llega la del color nuevo; en la primera carga, el aviso solo hasta que se ve fotoInicial), sin-senal
+ * (la foto no cargó: Reintentar pide solo la foto).
  *
  * The canvas for this component is at tempo/designs/design-system/personalizador/index.canvas.tsx.
  * If you adjust this component in any way, ensure the canvas and its asset declaration stay consistent.
@@ -91,6 +92,9 @@ export function VistaPrevia({
   const [sel, setSel] = useState(seleccionado)
   const [arrastrando, setArrastrando] = useState(false)
   const [enTope, setEnTope] = useState(false)
+  // PRI-563: la foto del HTML que ya se ve (su image_url). Con ella a la vista, la primera carga no lleva el aviso de "Cargando".
+  const inicial = useRef<HTMLImageElement>(null)
+  const [vista, setVista] = useState<string>()
   const punteros = useRef(new Map<number, { x: number; y: number }>())
   const inicio = useRef<{ l: Lugar; dist: number; ang: number; x: number; y: number; manija: 'tamano' | 'giro' | null } | null>(null)
 
@@ -118,6 +122,11 @@ export function VistaPrevia({
     }
   }
 
+  // Si bajó antes de que la isla cargara, no hubo onLoad que escuchar.
+  useEffect(() => {
+    if (inicial.current?.complete && inicial.current.naturalWidth) setVista(fotoInicial?.image_url)
+  }, [fotoInicial?.image_url])
+
   // Un diseño con otra proporción, otra foto o el tope del bordado pueden dejar la caja afuera: se vuelve a limitar.
   useEffect(() => {
     if (foto && diseno && escena.current) onLugar?.(limitar(l, diseno.width / diseno.height, foto.area, maxS, ventana()))
@@ -142,6 +151,7 @@ export function VistaPrevia({
     )
   }
 
+  const inicialSeVe = !!fotoInicial && vista === fotoInicial.image_url
   const area = foto?.area
   const aspecto = area ? aspectoArea(area) : 1
   const ratio = diseno ? diseno.width / diseno.height : 1
@@ -275,7 +285,14 @@ export function VistaPrevia({
         {!foto && fotoInicial && (
           <picture>
             <source media="(min-width: 896px)" srcSet={fotoInicial.image_url} />
-            <img src={fotoInicial.image_url_movil} alt="" fetchPriority="high" className="absolute inset-0 h-full w-full object-cover" />
+            <img
+              ref={inicial}
+              src={fotoInicial.image_url_movil}
+              alt=""
+              fetchPriority="high"
+              onLoad={() => setVista(fotoInicial.image_url)}
+              className="absolute inset-0 h-full w-full object-cover"
+            />
           </picture>
         )}
         <canvas
@@ -388,7 +405,7 @@ export function VistaPrevia({
         )}
       </div>
 
-      {(modo === 'cargando' || !foto) && cargando && (
+      {cargando && (foto ? modo === 'cargando' : !inicialSeVe) && (
         <Estado>
           <Girador /> {cargando}
         </Estado>
