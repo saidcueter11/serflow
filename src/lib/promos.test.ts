@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { SITE_URL } from './site.mjs'
-import { anchoCubre, diasPromo, hastaCorto, livePromos, promoMensaje, promoPhotoUrls, validaHasta } from './promos'
+import { anchoCubre, diasPromo, hastaCorto, livePromos, promoDelPopup, promoMensaje, promoPhotoUrls, validaHasta } from './promos'
 import type { Promo } from './types'
 
 const promo = (slug: string, over: Partial<Promo> = {}): Promo => ({
@@ -54,6 +54,21 @@ describe('livePromos', () => {
     delete old.ends_at
     delete old.sort_order
     expect(livePromos([old as Promo], NOW)).toHaveLength(1)
+  })
+})
+
+describe('promoDelPopup (PRI-571)', () => {
+  it('shows the featured promo while live, else the first live one by sort_order, and none without live promos', () => {
+    const rows = [
+      promo('vencida-destacada', { destacada: true, ends_at: '2026-10-01T00:00:00Z', sort_order: 0 }),
+      promo('segunda', { sort_order: 2 }),
+      promo('primera', { sort_order: 1 }),
+    ]
+    expect(promoDelPopup(livePromos(rows, NOW))?.slug).toBe('primera')
+    rows[1].destacada = true
+    rows[0].destacada = false
+    expect(promoDelPopup(livePromos(rows, NOW))?.slug).toBe('segunda')
+    expect(promoDelPopup([])).toBeUndefined()
   })
 })
 

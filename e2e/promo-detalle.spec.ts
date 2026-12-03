@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Page } from './fixtures/test'
 
 // PRI-535: el detalle de una promo con portada (banner) contra el build sembrado de 3 promos (e2e/promos/scenarios.mjs):
 // "2x1 en gorras bordadas" tiene banner y 4 fotos de producto que sirven.

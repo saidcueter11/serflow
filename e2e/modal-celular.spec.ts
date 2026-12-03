@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Page } from './fixtures/test'
 import { MODAL } from './promos/scenarios.mjs'
 
 // PRI-433: el modal deja claro que hay más fotos y más prendas. Desde PRI-529 el modal es de las promos: contra /promos

@@ -1,4 +1,4 @@
-import { expect, test, type Locator, type Page } from '@playwright/test'
+import { expect, test, type Locator, type Page } from './fixtures/test'
 import { SITE_URL } from '../src/lib/site.mjs'
 
 // PRI-131: promos sembradas por e2e/promos/server.mjs (ver scenarios.mjs). Cada escenario es un build aparte.

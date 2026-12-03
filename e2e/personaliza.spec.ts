@@ -1,6 +1,6 @@
 import { deflateSync } from 'node:zlib'
 import { readFileSync } from 'node:fs'
-import { devices, expect, test, type Locator, type Page } from '@playwright/test'
+import { devices, expect, test, type Locator, type Page } from './fixtures/test'
 import { curvaGris, gorraDeCelular, logoEnPapel, logoSobreBlanco as logoReal } from './fixtures/imagenes-fondo'
 
 // PRI-122: /personaliza encendida con fotos de muestra (las oficiales llegan con PRI-125). Los archivos de prueba se arman

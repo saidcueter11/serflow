@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Page } from './fixtures/test'
 import sharp from 'sharp'
 
 // PRI-150: fotos del sitio y colores del personalizador que publica el admin. El de 4232 no tiene nada publicado

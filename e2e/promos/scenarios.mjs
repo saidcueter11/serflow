@@ -42,6 +42,8 @@ const otroDia = (now) => (diaCartagena(now) % 7) + 1
 const equipos = (p) =>
   row({
     weekdays: [2, 3, 4],
+    // PRI-571: la promo principal del popup de la portada, aunque no sea la primera por sort_order.
+    destacada: true,
     slug: 'e2e-camisetas-equipos',
     title: '10% en camisetas para equipos',
     description: 'Desde 10 camisetas con nombre y número.',
@@ -304,7 +306,8 @@ const cuatro = (ids) => ids.slice(0, 4)
 export const SCENARIOS = [
   // 0 vigentes: solo una vencida, que no debe salir. Y una categoría recién creada, sin fotos (PRI-130).
   { outDir: '.e2e-builds/promos-0', port: 4232, promos: (p, now) => [vencida(now)], categories: [vacia], medios: vacio, disponibles: cuatro },
-  { outDir: '.e2e-builds/promos-1', port: 4233, promos: (p, now) => [gorras(p, now)], medios: vacio },
+  // PRI-571: la principal ya venció; el popup muestra la primera vigente.
+  { outDir: '.e2e-builds/promos-1', port: 4233, promos: (p, now) => [gorras(p, now), { ...vencida(now), destacada: true }], medios: vacio },
   // Desordenadas a propósito: el sitio las ordena por sort_order.
   { outDir: '.e2e-builds/promos-3', port: 4234, promos: (p, now) => [ninos(p, now), vencida(now), equipos(p), gorras(p, now)], medios: vacio },
   // PRI-150 + PRI-413: lo que publica el admin, y (4236) datos inválidos.

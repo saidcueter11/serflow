@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from './fixtures/test'
 import { INTRO } from './promos/scenarios.mjs'
 
 // PRI-532: el texto de la categoría que el cliente escribe en el admin sale entre las pestañas y el muro, y en el <title>

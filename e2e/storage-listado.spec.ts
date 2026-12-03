@@ -1,5 +1,5 @@
 import 'dotenv/config'
-import { expect, test } from '@playwright/test'
+import { expect, test } from './fixtures/test'
 
 // PRI-426: el catálogo se sirve por URL pública; listar un bucket con la anon key no debe devolver nada.
 // PRI-430: corre siempre contra prod. Rojo = alguien reabrió el listado (o hay una policy de SELECT hecha a mano).

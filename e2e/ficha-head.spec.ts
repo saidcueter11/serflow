@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Page } from './fixtures/test'
 import { MODAL } from './promos/scenarios.mjs'
 
 // PRI-555: el <head> de una ficha. La description (meta, og y JSON-LD) es la que escribió el admin; sin ella, una plantilla
