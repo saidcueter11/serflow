@@ -8,15 +8,14 @@ const MASCARA = `url("data:image/svg+xml,${encodeURIComponent(s)}")`
  * lo renderiza sin directivas de cliente. Estilos: .monograma en tokens.css. variante:
  * - brillo (ficha de producto, PRI-529): detrás del nombre, el precio y los colores, con un brillo dorado que la recorre
  *   despacio (--motion-monograma); con reducir movimiento queda quieta. Una por página: es la protagonista.
- * - quieta (404, PRI-562): grande y sin brillo, en el tono discreto de la ficha.
- * - sello (pie, PRI-562): firma dorada pequeña junto al logo, sin brillo.
+ * - quieta (404 y pie, PRI-562): grande y sin brillo, en el tono discreto de la ficha.
  * brillo y quieta van absolute dentro de un padre relative, detrás del texto (el texto en relative); el puesto y el
  * tamaño los pone className (ficha, escritorio: h-[80%] centrada; celular: w-[72%] max-w-[300px]).
  *
  * The canvas for this component is at tempo/designs/design-system/motion/index.canvas.tsx.
  * If you adjust this component in any way, ensure the canvas and its asset declaration stay consistent.
  */
-export function Monograma({ variante = 'brillo', className = '' }: { variante?: 'brillo' | 'quieta' | 'sello'; className?: string }) {
+export function Monograma({ variante = 'brillo', className = '' }: { variante?: 'brillo' | 'quieta'; className?: string }) {
   return (
     <span
       aria-hidden="true"

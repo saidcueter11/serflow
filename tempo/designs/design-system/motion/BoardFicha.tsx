@@ -51,7 +51,7 @@ export function BoardMonograma() {
     <PageFrame family="movimiento" width={1500}>
       <PageTitle
         title="Monograma"
-        description="La S de Serflow entera detrás del nombre, el precio y los colores (PRI-529), con un brillo dorado que la recorre despacio (9 s por vuelta). El degradado se repite y cada vuelta avanza justo un período, así que el ciclo es continuo, sin salto al reiniciar (PRI-550). Es una máscara del SVG trazado del ícono (src/assets/monograma-s.svg): sin fondo y del color del brillo. Decorativa: aria-hidden, sin eventos; con reducir movimiento queda quieta. Dos variantes sin brillo (PRI-562): quieta en el 404 y sello junto al logo del pie."
+        description="La S de Serflow entera detrás del nombre, el precio y los colores (PRI-529), con un brillo dorado que la recorre despacio (9 s por vuelta). El degradado se repite y cada vuelta avanza justo un período, así que el ciclo es continuo, sin salto al reiniciar (PRI-550). Es una máscara del SVG trazado del ícono (src/assets/monograma-s.svg): sin fondo y del color del brillo. Decorativa: aria-hidden, sin eventos; con reducir movimiento queda quieta. Una variante sin brillo (PRI-562): quieta, en el 404 y detrás del contenido del pie."
       />
       <Row
         name="Escritorio (1280)"
@@ -94,14 +94,20 @@ export function BoardMonograma() {
         </div>
       </Row>
       <Row
-        name="Sello: pie"
+        name="Quieta: pie (1280)"
         description={
           <>
-            <Code>variante=&quot;sello&quot;</Code> (PRI-562): la firma dorada pequeña (h-5) junto al logo del Footer, en todas
-            las páginas con pie. Quieta y sin brillo, para no restarle fuerza a la S de la ficha.
+            <Code>variante=&quot;quieta&quot;</Code> (PRI-562, &quot;pie B&quot;): la S grande detrás del contenido del Footer, en todas
+            las páginas con pie. Centrada y de 80 % de alto; el contenido encima en <Code>relative</Code> y la S sin eventos, así
+            que no tapa links, texto ni íconos. Quieta y sin brillo, para no restarle fuerza a la S de la ficha.
           </>
         }
       >
+        <div className="w-[1280px] overflow-hidden rounded-card border border-line">
+          <Footer logoSrc={LOGO} />
+        </div>
+      </Row>
+      <Row name="Quieta: pie (390)" description="Arriba a la derecha, detrás del logo y el texto, 64 % del ancho y máximo 260 px.">
         <div className="w-[390px] overflow-hidden rounded-card border border-line">
           <Footer logoSrc={LOGO} />
         </div>
