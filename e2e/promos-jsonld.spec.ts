@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Page } from './fixtures/test'
 
 // PRI-532 (#9 de la auditoría SEO): cada /promos/<slug>/ lleva su JSON-LD Offer con la url del canonical y su vigencia.
 // Build sembrado con 3 promos vigentes (4234, e2e/promos/scenarios.mjs).

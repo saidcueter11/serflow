@@ -46,6 +46,11 @@ export function livePromos(rows: Promo[], now: Date): Promo[] {
     .sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0) || a.created_at.localeCompare(b.created_at))
 }
 
+/** La promo del popup de la portada (PRI-571): la destacada si sigue vigente; si no, la primera vigente. live = livePromos. */
+export function promoDelPopup(live: Promo[]): Promo | undefined {
+  return live.find((p) => p.destacada) ?? live[0]
+}
+
 const DIAS = ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado', 'domingo']
 const Y = new Intl.ListFormat('es-CO', { type: 'conjunction' })
 

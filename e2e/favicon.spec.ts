@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from './fixtures/test'
 
 // /favicon.ico daba 404 y algunos rastreadores de Google lo piden antes que el <link>. Es la S de icon-512.png en 16,
 // 32 y 48 px; los íconos que ya había (icon-192, apple-touch-icon, manifest) siguen en el <head>.

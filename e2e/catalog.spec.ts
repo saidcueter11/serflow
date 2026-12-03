@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from './fixtures/test'
 
 // Smoke of the public catalog against the real Supabase data baked into the build.
 // PRI-129: the home has no category grid anymore; it reaches the catalog through "Disponible ahora".

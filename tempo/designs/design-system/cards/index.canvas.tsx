@@ -7,11 +7,13 @@ import { WorkCard } from "../../../../src/components/ui/WorkCard";
 import { PromoCard } from "../../../../src/components/ui/PromoCard";
 import { PromoAfiche } from "../../../../src/components/ui/PromoAfiche";
 import { PromoGrid } from "../../../../src/components/ui/PromoGrid";
+import { PromoPopup } from "../../../../src/components/ui/PromoPopup";
 import { BoardIntro } from "./BoardIntro";
 import { BoardServiceCard } from "./BoardServiceCard";
 import { BoardProductCard } from "./BoardProductCard";
 import { BoardWorkCard } from "./BoardWorkCard";
 import { BoardPromoCard } from "./BoardPromoCard";
+import { BoardPromoPopup } from "./BoardPromoPopup";
 import { BoardDesignSystemDebt } from "./BoardDesignSystemDebt";
 
 export default function CardsCanvas() {
@@ -46,6 +48,12 @@ export default function CardsCanvas() {
         name="PromoCard, PromoAfiche y PromoGrid"
         component={BoardPromoCard}
         layout={{ x: 7050, y: 0, width: 1380, height: 2200, intrinsicSizing: "root-element" }}
+      />
+      <Storyboard
+        id="PromoPopup"
+        name="PromoPopup"
+        component={BoardPromoPopup}
+        layout={{ x: 8480, y: 0, width: 1380, height: 2200, intrinsicSizing: "root-element" }}
       />
       <Storyboard
         id="DesignSystemDebt"
@@ -227,5 +235,15 @@ defineAsset(PromoGrid, {
         </PromoGrid>
       ),
     },
+  },
+});
+
+defineAsset(PromoPopup, {
+  libraries: ["Design System"],
+  usageInstructions:
+    "Popup de la promo principal, solo en la portada (PRI-571): un <dialog> modal que abre src/scripts/promo-popup.ts (importarlo en la página) a 1 s de cargar, una vez por sesión. promo = la destacada si sigue vigente; si no, la primera vigente (promoDelPopup + toPromoViews); total = las promos vigentes: con más de una suma \"Ver las N promos →\". Escritorio: tarjeta de 840 px con la portada entera a la izquierda; celular: tarjeta centrada con 16 px a cada lado y foto 4:3 arriba. Fundido y escala 0.96 -> 1 en 280 ms (sin animación con movimiento reducido), fondo quieto mientras está abierto, foco atrapado, cierra con la X, Escape o tocando fuera. Sin WhatsApp: ya está el flotante. Uno por página. Para listar promos usa PromoGrid o PromoAfiche; para una foto, PhotoModal.",
+  variants: {
+    "Varias promos": { props: { promo: SAMPLE_PROMO, total: 3 } },
+    "Una promo": { props: { promo: SAMPLE_PROMO_2, total: 1 } },
   },
 });

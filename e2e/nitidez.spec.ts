@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from './fixtures/test'
 
 // PRI-150: el srcset de la portada no puede bajar una foto con menos píxeles de los que pinta. Con object-cover una
 // foto horizontal se pinta más ancha que su caja; si `sizes` lo olvida, en celulares de 1x y 2x baja una más chica y se
