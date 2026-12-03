@@ -30,7 +30,7 @@ const PHOTO =
 defineAsset(HeroCarousel, {
   libraries: ["Design System"],
   usageInstructions:
-    "Carrusel del hero a sangre (PRI-286): fotos que muestran el resultado (gente usando las prendas, el taller trabajando), fundido cada 6 s, zoom lento, una barra de avance por foto en el margen de la rejilla y pausa con el mouse; con reducir movimiento queda la primera foto y solo su barra llena. children va encima (.pf-hero-texto: bienvenida + Button whatsapp); className pf-hero da el alto 600 / 720. La primera foto es el LCP: pásala optimizada con getImage y precárgala. Una promo activa entra primero. También es el hero del detalle de una promo (una foto, sin barras). Solo en el hero, uno por página; no lo uses como galería de productos (usa ProductCard) ni con fotos decorativas sin contexto.",
+    "Carrusel del hero a sangre (PRI-286): fotos que muestran el resultado (gente usando las prendas, el taller trabajando), fundido cada 6 s, zoom lento, una barra de avance por foto en el margen de la rejilla y pausa con el mouse; con reducir movimiento las fotos cambian con el fundido, sin zoom, y la barra de la que se ve está llena, sin irse llenando (PRI-563). children va encima (.pf-hero-texto: bienvenida + Button whatsapp); className pf-hero da el alto 600 / 720. La primera foto es el LCP: pásala optimizada con getImage y precárgala. Una promo activa entra primero. También es el hero del detalle de una promo (una foto, sin barras). Solo en el hero, uno por página; no lo uses como galería de productos (usa ProductCard) ni con fotos decorativas sin contexto.",
   variants: {
     Default: {
       props: {
@@ -66,7 +66,7 @@ defineAsset(Ticker, {
 defineAsset(PromoBar, {
   libraries: ["Design System"],
   usageInstructions:
-    "Barra dorada de promos arriba de todo (slot top de Layout.astro), con las promos vigentes del admin (getActivePromos). Con una se queda quieta y enlaza a /promos/<slug>; con varias, toda la barra es un link a /promos y los títulos rotan cada 5 s. Cada título lleva debajo sus días (dias, de diasPromo) si la promo aplica solo algunos (PRI-538). Sin promos no se pinta. No la pongas dentro del contenido ni la uses para avisos que no sean promos.",
+    "Barra dorada de promos arriba de todo (slot top de Layout.astro), con las promos vigentes del admin (getActivePromos). Con una se queda quieta y enlaza a /promos/<slug>; con varias, toda la barra es un link a /promos y los títulos rotan cada 5 s (con reducir movimiento, con un fundido y sin subir, PRI-563). Cada título lleva debajo sus días (dias, de diasPromo) si la promo aplica solo algunos (PRI-538). Sin promos no se pinta. No la pongas dentro del contenido ni la uses para avisos que no sean promos.",
   variants: {
     "Una promo": { props: { promos: [{ title: "2x1 en gorras bordadas este fin de semana", href: "/promos/2x1-gorras" }] } },
     "Una promo con días": { props: { promos: [{ title: "10% en camisetas para equipos de fútbol", href: "/promos/equipos", dias: "Disponible martes, miércoles y jueves" }] } },

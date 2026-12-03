@@ -33,7 +33,8 @@ body {
     scroll-behavior: auto;
   }
 
-  *,
+  /* Menos el carrusel del hero y la barra de promos, que siguen con un fundido (PRI-563: HeroCarousel, PromoBar). */
+  *:not(.anim-slide, .anim-bar, .anim-promo),
   *::before,
   *::after {
     animation: none !important;

@@ -14,6 +14,15 @@ export const OG_MARCA = {
   alt: 'Serflow: camisetas y gorras personalizadas en Cartagena',
 }
 
+/**
+ * Título de la ficha (PRI-563): con la ciudad, que es lo que se busca ("gorras bordadas Cartagena"), si cabe en los 60
+ * caracteres que Google muestra; si no, solo el nombre.
+ */
+export function tituloFicha(nombre: string) {
+  const local = `${nombre} en Cartagena — Serflow`
+  return local.length <= 60 ? local : `${nombre} — Serflow`
+}
+
 export type Miga = { name: string; url: string }
 
 /** Migas de pan (#5): Inicio > Catálogo > categoría > foto. */

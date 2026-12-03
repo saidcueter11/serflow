@@ -68,11 +68,11 @@ function armar(navego: boolean) {
   vigia?.disconnect()
   if (quieto()) return
   vigia = new IntersectionObserver(aparecer, { rootMargin: `0px 0px -${ORILLA * 100}% 0px` })
-  const limite = innerHeight * (1 - ORILLA)
-  // Primero medir y luego escribir: una sola pasada de layout, también con el muro entero.
+  // Primero medir y luego escribir: una sola pasada de layout, también con el muro entero. Solo espera lo que está entero
+  // debajo de la pantalla: lo que asoma en el borde ya se pintó, y esconderlo parpadea (PRI-563).
   const esperan = [...document.querySelectorAll<HTMLElement>(SECCIONES)].filter((el) => {
     const { top, height } = el.getBoundingClientRect()
-    return height > 0 && (top >= limite || (navego && top > -height && el.matches(MURO)))
+    return height > 0 && (top >= innerHeight || (navego && top > -height && el.matches(MURO)))
   })
   for (const el of esperan) {
     el.classList.add('sf-espera')
@@ -80,7 +80,20 @@ function armar(navego: boolean) {
   }
 }
 
+/**
+ * PRI-563: la primera foto del hero, si llega después del texto (mala señal), entra con un fundido corto y no de golpe.
+ * Solo si todavía no se ha pintado nada de ella: una a medio bajar ya se ve, y esconderla parpadea. Al cargar y al
+ * llegar con el router (astro:page-load espera a las fotos: ya sería tarde).
+ */
+function fundirHero() {
+  const foto = document.querySelector<HTMLImageElement>('.hero-carousel figure:first-of-type img')
+  if (!foto || foto.complete || foto.naturalWidth) return
+  foto.classList.add('hero-foto-espera')
+  foto.addEventListener('load', () => foto.classList.remove('hero-foto-espera'), { once: true })
+}
+
 armar(false)
+fundirHero()
 
 const raiz = document.documentElement
 document.addEventListener('astro:before-preparation', (ev) => {
@@ -101,6 +114,7 @@ document.addEventListener('astro:after-swap', () => {
   armar(!viaja)
   if (viaja) reacomodar()
   nombrarAlLlegar()
+  fundirHero()
 })
 
 let nombrada: HTMLElement | undefined

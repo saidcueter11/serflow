@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import { expect, test, type Page } from '@playwright/test'
 import { MODAL } from './promos/scenarios.mjs'
 
@@ -21,7 +22,8 @@ function validar(ld: Record<string, any>, canonical: string): string[] {
       pide(absoluta(ld.logo), 'logo')
       pide(ld.address?.['@type'] === 'PostalAddress' && ld.address.addressLocality && ld.address.addressCountry === 'CO', 'address')
       pide(ld.geo?.['@type'] === 'GeoCoordinates' && Math.abs(ld.geo.latitude) <= 90 && Math.abs(ld.geo.longitude) <= 180, 'geo')
-      pide(Array.isArray(ld.sameAs) && ld.sameAs.length && ld.sameAs.every(absoluta), 'sameAs')
+      // PRI-563: solo perfiles (sin wa.me); sin redes, sin sameAs.
+      pide(ld.sameAs === undefined || (Array.isArray(ld.sameAs) && ld.sameAs.length && ld.sameAs.every((u: unknown) => absoluta(u) && !String(u).includes('wa.me'))), 'sameAs')
       pide(ld.priceRange === undefined || (typeof ld.priceRange === 'string' && ld.priceRange.length < 100), 'priceRange')
       break
     case 'Product': {
@@ -117,6 +119,8 @@ test.describe('build real', () => {
     const manifest = await (await request.get('/site.webmanifest')).json()
     expect(manifest.name).toContain('Serflow')
     for (const icon of manifest.icons) expect((await request.get(icon.src)).status(), icon.src).toBe(200)
+    // PRI-563: astro preview no sirve los headers de Netlify; el tipo del manifest sale de netlify.toml.
+    expect(readFileSync('netlify.toml', 'utf8')).toMatch(/for = "\/site\.webmanifest"\s+\[headers\.values\]\s+Content-Type = "application\/manifest\+json"/)
   })
 })
 

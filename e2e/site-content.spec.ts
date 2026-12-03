@@ -144,7 +144,8 @@ test.describe('redes quitadas', () => {
     await expect(page.locator('footer a[aria-label^="Serflow en"]')).toHaveCount(0)
     await expect(page.locator('footer ul > li')).toHaveCount(1)
     expect(await page.content()).not.toContain('e2e-quitada')
-    expect((await jsonLdDe(page)).sameAs).toEqual([WA_HOY])
+    // PRI-563: sameAs es para perfiles; WhatsApp no es uno. Sin redes, no hay sameAs.
+    expect(await jsonLdDe(page)).not.toHaveProperty('sameAs')
     await expect(page.getByLabel('Escríbenos por WhatsApp')).toHaveAttribute('href', WA_HOY)
   })
 })

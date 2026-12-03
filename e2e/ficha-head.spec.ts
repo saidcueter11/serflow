@@ -44,3 +44,22 @@ test('without a description or price, a template with the product name and no of
   expect(enCero.description).not.toBe(sinDatos.description)
   expect(enCero.product).not.toHaveProperty('offers')
 })
+
+// PRI-563: el título dice dónde, si cabe en los 60 caracteres que muestra Google; y el sitemap lleva las fotos de la ficha.
+test('the product title says Cartagena when it fits in 60 characters, and the sitemap lists its photos', async ({ page, request }) => {
+  await page.goto(ficha(completa.slug))
+  await expect(page).toHaveTitle(`${completa.name} en Cartagena — Serflow`)
+  // Un nombre largo no cabe con la ciudad: solo el nombre.
+  await page.goto(ficha(cero.slug))
+  await expect(page).toHaveTitle(`${cero.name} — Serflow`)
+
+  const sitemap = await (await request.get('/sitemap-0.xml')).text()
+  const url = (slug: string) => sitemap.match(new RegExp(`<url><loc>[^<]+${ficha(slug)}</loc>.*?</url>`))?.[0] ?? ''
+  const fotos = (slug: string) => [...url(slug).matchAll(/<image:image><image:loc>([^<]+)<\/image:loc><\/image:image>/g)].map((m) => m[1])
+  // La completa tiene 3 fotos; la vacía, 1. Todas del host de Supabase, por https.
+  expect(fotos(completa.slug)).toHaveLength(3)
+  expect(fotos(vacia.slug)).toHaveLength(1)
+  for (const f of fotos(completa.slug)) expect(f).toMatch(/^https:\/\/[^/]+\.supabase\.co\//)
+  // Las páginas que no son fichas no llevan fotos.
+  expect(sitemap.match(/<url><loc>[^<]+\/catalogo\/<\/loc>.*?<\/url>/)?.[0]).not.toContain('image:image')
+})

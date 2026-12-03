@@ -8,8 +8,8 @@ const SECONDS = 5
  * Barra dorada de promos, fija arriba de todo (encima del Header). Solo se pinta si hay promos vigentes. Cada título
  * lleva debajo sus días si la promo aplica solo algunos (PRI-538).
  * Con una, se queda quieta y enlaza a su detalle. Con varias, toda la barra es un solo link a /promos ("Ver las N"
- * quieto a la derecha) y los títulos rotan cada 5 s (sube uno, entra el otro), en pausa con el mouse o el foco del teclado (un toque no la detiene, PRI-440) y
- * quietos con reducir movimiento; para el lector de pantalla el link dice "Ver las N promos de hoy" y los títulos
+ * quieto a la derecha) y los títulos rotan cada 5 s (sube uno, entra el otro), en pausa con el mouse o el foco del teclado (un toque no la detiene, PRI-440);
+ * con reducir movimiento cambian con un fundido, sin subir (PRI-563); para el lector de pantalla el link dice "Ver las N promos de hoy" y los títulos
  * que rotan quedan ocultos. No corre como la cinta: tiene que leerse de un vistazo. Markup estático, sin JS.
  *
  * The canvas for this component is at tempo/designs/design-system/motion/index.canvas.tsx.
@@ -25,7 +25,8 @@ export function PromoBar({ promos }: { promos: PromoLink[] }) {
 .anim-promo { animation: sf-promo-${n} ${n * SECONDS}s linear infinite both; animation-delay: var(--d); }
 @media (hover: hover) and (pointer: fine) { .promo-bar:hover .anim-promo { animation-play-state: paused; } }
 .promo-bar:has(:focus-visible) .anim-promo { animation-play-state: paused; }
-@media (prefers-reduced-motion: reduce) { .anim-promo { animation: none; } .anim-promo:not(:first-child) { visibility: hidden; } }`
+@keyframes sf-promo-funde-${n} { 0%, ${(show * 0.92).toFixed(2)}% { opacity: 1 } ${show.toFixed(2)}%, ${(100 - show * 0.08).toFixed(2)}% { opacity: 0 } 100% { opacity: 1 } }
+@media (prefers-reduced-motion: reduce) { .anim-promo { animation-name: sf-promo-funde-${n}; } }`
       : ''
   return (
     <div className="promo-bar @container overflow-hidden bg-accent font-body text-primary">

@@ -3,7 +3,9 @@
 # (<rama>--serflowctg.netlify.app) tienen otro y no la ven. Forzada (!): sin eso Netlify sirve el archivo que existe.
 https://serflowctg.netlify.app/*  https://serflowctg.com/:splat  301!
 # PRI-525: el catálogo entero vive en /catalogo (antes las categorías estaban en /products). Las reglas van de la más
-# específica a la más general; al final, el build agrega un 301 por cada slug viejo de una foto (product_slug_redirects).
+# específica a la más general. PRI-563: el build pone debajo de la marca un 301 por cada slug viejo de una foto
+# (product_slug_redirects), desde /catalogo y desde /products: antes de las reglas de /products, así llegan en un salto.
+# slugs-viejos
 /products/pagina/:n  /catalogo/pagina/:n/  301
 /products/:category/pagina/:n  /catalogo/:category/pagina/:n/  301
 # PRI-286: la foto se abre en un modal sobre el catálogo; su URL propia es /catalogo/<categoría>/<slug>.

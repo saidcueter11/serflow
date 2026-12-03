@@ -27,6 +27,12 @@
     Cache-Control = "public, max-age=0, must-revalidate"
     Access-Control-Allow-Origin = "*"
 
+# PRI-563: Netlify no conoce la extensión .webmanifest y la servía como application/octet-stream.
+[[headers]]
+  for = "/site.webmanifest"
+  [headers.values]
+    Content-Type = "application/manifest+json"
+
 # PRI-555: lo de /_astro/ lleva el hash del contenido en el nombre (fotos, fuente, JS, CSS): un archivo nuevo es una URL
 # nueva, así que el navegador lo guarda un año sin volver a preguntar. El HTML sigue con la caché de Netlify (revalida).
 [[headers]]
