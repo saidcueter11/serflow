@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Page } from './fixtures/test'
 import { SITE_URL } from '../src/lib/site.mjs'
 
 // PRI-286: la foto abierta en un modal (PhotoModal). Desde PRI-529 el muro del catálogo y "Disponible ahora" llevan a la

@@ -704,6 +704,12 @@ dialog.mx-crece:not(.mx-sale) .mx-franja { animation: sf-sube var(--motion-slow)
 .costura[data-orientacion='horizontal']::before { left: -3px; }
 .costura[data-orientacion='horizontal']::after { right: -3px; }
 
+/* Monograma quieto (PRI-562): la S grande del 404 y del pie, sin brillo y en el tono discreto de la ficha. Le gana a
+ * .monograma y a su capa de brillo (::before, abajo) por especificidad. */
+.monograma:not([data-variante='brillo']) { animation: none; }
+.monograma:not([data-variante='brillo'])::before { content: none; animation: none; }
+.monograma[data-variante='quieta'] { background: color-mix(in srgb, var(--color-accent) 7%, transparent); }
+
 /*
  * Monograma: la S de Serflow (src/assets/monograma-s.svg) como máscara, con un brillo dorado que la recorre despacio.
  * El brillo es una capa (::before) que se mueve con transform dentro de la máscara: la S no se repinta en cada cuadro
@@ -875,4 +881,50 @@ dialog.vf[data-z] .vf-pie { visibility: hidden; }
 @media (prefers-reduced-motion: reduce) {
   .gp, .monograma::before, .vf-foto, dialog.vf[open] { animation: none !important; }
   .gp-foto, .gp-foto img, .gp-chip, .gp-puntos > span, .vf-zona[data-anima] .vf-foto { transition: none !important; }
+}
+
+/* ---------- Popup de la promo principal en la portada (PRI-571, PromoPopup; abre src/scripts/promo-popup.ts) ----------
+   Tarjeta centrada en celular y escritorio. Entra con fundido y escala 0.96 -> 1; sale al revés (is-cierra lo pone el
+   script, que cierra al terminar la animación). Mientras está abierto, html.promo-pop-bloqueo deja quieta la página. */
+dialog.promo-pop { padding: 0; margin: 0; border: 0; width: 100%; height: 100%; max-width: none; max-height: none; background: transparent; color: var(--color-ink); overflow: hidden; overscroll-behavior: contain; }
+dialog.promo-pop[open] { display: flex; align-items: center; justify-content: center; padding: 16px; }
+dialog.promo-pop::backdrop { background: color-mix(in srgb, var(--color-primary) 78%, transparent); }
+/* Si no cabe en alto, hace scroll la tarjeta por dentro (no la página). */
+.promo-pop-caja { position: relative; width: 100%; max-height: 100%; overflow: auto; overscroll-behavior: contain; background-color: var(--color-surface); border: 1px solid var(--color-line); border-radius: var(--radius-card); box-shadow: 0 40px 100px -30px rgb(0 0 0 / 0.9), inset 0 1px 0 color-mix(in srgb, var(--color-secondary) 18%, transparent); }
+.promo-pop-foto { position: relative; aspect-ratio: 4 / 3; background: var(--color-surface-2); }
+.promo-pop-foto img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.promo-pop-texto { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; padding: 20px 20px 24px; }
+.promo-pop-h { font-family: var(--font-display); font-weight: 500; letter-spacing: -0.02em; line-height: 1.08; text-wrap: balance; font-size: 30px; }
+.promo-pop-h.stitch-title::after { margin-top: 14px; }
+.promo-pop-texto .pf-lead { max-width: 34ch; }
+.promo-pop-botones { display: flex; flex-direction: column; gap: 8px; width: 100%; margin-top: 8px; }
+.promo-pop-botones a { width: 100%; }
+.promo-pop-x { position: absolute; top: 12px; right: 12px; z-index: 1; width: 48px; height: 48px; display: grid; place-items: center; border-radius: 9999px; border: 1px solid var(--color-line); background: color-mix(in srgb, var(--color-primary) 78%, transparent); color: var(--color-ink); cursor: pointer; transition: border-color var(--motion-fast) var(--ease-out), transform var(--motion-fast) var(--ease-out); }
+.promo-pop-x:hover { border-color: var(--color-secondary); }
+.promo-pop-x:active { transform: scale(.94); }
+.promo-pop-x:focus-visible, dialog.promo-pop a:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 3px; }
+dialog.promo-pop[open] .promo-pop-caja { animation: promo-pop-asoma var(--motion-slow) var(--ease-premium) both; }
+dialog.promo-pop[open]::backdrop { animation: sf-funde var(--motion-slow) var(--ease-out) both; }
+dialog.promo-pop.is-cierra .promo-pop-caja { animation: promo-pop-se-va calc(var(--motion-slow) * 0.8) var(--ease-out) both; }
+dialog.promo-pop.is-cierra::backdrop { animation: promo-pop-funde-sale calc(var(--motion-slow) * 0.8) var(--ease-out) both; }
+@keyframes promo-pop-asoma { from { opacity: 0; transform: scale(.96); } }
+@keyframes promo-pop-se-va { to { opacity: 0; transform: scale(.96); } }
+@keyframes promo-pop-funde-sale { to { opacity: 0; } }
+/* Contenedor y no viewport: el .pf de PromoPopup mide la página (y en el canvas, su pantalla). */
+@container pf (min-width: 48rem) {
+  dialog.promo-pop[open] { padding: 32px; }
+  .promo-pop-caja { width: min(840px, 100%); overflow: hidden; }
+  .promo-pop-caja:has(> .promo-pop-foto) { display: grid; grid-template-columns: 360px minmax(0, 1fr); }
+  .promo-pop-foto { aspect-ratio: var(--r); }
+  .promo-pop-texto { justify-content: center; gap: 16px; padding: 56px 48px; }
+  .promo-pop-h { font-size: 44px; }
+  /* En fila como el prototipo: a 840 px los dos botones llenan la columna; sobra el aire del padding si el número crece. */
+  .promo-pop-botones { flex-direction: row; width: auto; margin-top: 12px; }
+  .promo-pop-botones a { width: auto; white-space: nowrap; }
+}
+/* Fondo quieto: overflow hidden y el body fijo en su sitio (iOS ignora overflow con el dedo); al cerrar vuelve exacto. */
+html.promo-pop-bloqueo, html.promo-pop-bloqueo body { overflow: hidden; overscroll-behavior: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  dialog.promo-pop[open] .promo-pop-caja, dialog.promo-pop[open]::backdrop, dialog.promo-pop.is-cierra .promo-pop-caja, dialog.promo-pop.is-cierra::backdrop { animation: none !important; }
 }

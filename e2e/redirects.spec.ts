@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from './fixtures/test'
 import { readFileSync } from 'node:fs'
 import { netlify } from './fixtures/netlify'
 import { MODAL } from './promos/scenarios.mjs'

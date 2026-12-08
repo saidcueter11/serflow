@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs'
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Page } from './fixtures/test'
 
 // PRI-152: `astro preview` no sirve los headers de Netlify, así que el test le pone a cada documento la CSP de
 // netlify.toml y recorre el sitio real. Una violación es un recurso que el sitio dejaría de cargar en prod.

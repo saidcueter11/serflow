@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Page } from './fixtures/test'
 import { MODAL } from './promos/scenarios.mjs'
 
 // PRI-529 (ajuste de Said, 2026-11-18): tocar una prenda del muro del catálogo o de "Disponible ahora" lleva a su ficha,

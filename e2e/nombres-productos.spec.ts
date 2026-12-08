@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from './fixtures/test'
 import { netlify } from './fixtures/netlify'
 import { RENOMBRADAS } from './promos/scenarios.mjs'
 

@@ -1,4 +1,4 @@
-import { expect, test, type Locator, type Page } from '@playwright/test'
+import { expect, test, type Locator, type Page } from './fixtures/test'
 
 // PRI-455: colores disponibles de cada producto, en la card de "Disponible ahora" y en su ficha. Contra el catálogo
 // sembrado (e2e/promos/scenarios.mjs, puerto 4239): "Categoría A 1" viene en Negro y Azul rey, "Categoría A 2" en ninguno.

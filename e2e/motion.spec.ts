@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Page } from './fixtures/test'
 
 // PRI-287, ronda de ajustes: modal (nombre completo, carga, flechas), aparición al hacer scroll una sola vez, entrada del
 // muro al cambiar de categoría y navegación. Contra el catálogo real del build: entra por las fotos, sin slugs fijos. El

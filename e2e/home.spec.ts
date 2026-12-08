@@ -1,4 +1,4 @@
-import { devices, expect, test } from '@playwright/test'
+import { devices, expect, test } from './fixtures/test'
 import { ADDRESS } from '../src/lib/business'
 
 // PRI-413: fixed copy lives on the build with empty content tables, so a client edit can't turn these red.

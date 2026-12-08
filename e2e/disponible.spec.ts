@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Page } from './fixtures/test'
 import { MODAL } from './promos/scenarios.mjs'
 
 // PRI-123: "Disponible ahora" muestra solo lo que el cliente prendió en serflow-admin (products.available_now). Con

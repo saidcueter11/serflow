@@ -1,4 +1,4 @@
-import { expect, test, type APIRequestContext, type Page } from '@playwright/test'
+import { expect, test, type APIRequestContext, type Page } from './fixtures/test'
 
 // PRI-413: contenido editable. Builds sembrados por e2e/promos/server.mjs, sin escribir en la base.
 const SITE = {

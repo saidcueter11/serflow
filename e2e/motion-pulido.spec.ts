@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Page } from './fixtures/test'
 
 // PRI-556: pulido del motion que ya existe (informe de motion de PRI-551, P1 y P2): brillo de la S, banner del catálogo,
 // foto que crece hasta la ficha, visor, lupa, velo del modal y entrada de la ficha. Contra el catálogo real del build:

@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs'
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Page } from './fixtures/test'
 import { MODAL } from './promos/scenarios.mjs'
 
 // PRI-525: SEO técnico. Cada página tiene imagen al compartir, su JSON-LD pasa un validador local (los campos que Google

@@ -4,6 +4,7 @@ import type { GetImageResult } from 'astro'
 import Layout from '../layouts/Layout.astro'
 import { HomePage, type HomeProduct } from '../components/home/HomePage'
 import { PromoBar } from '../components/ui/PromoBar'
+import { PromoPopup } from '../components/ui/PromoPopup'
 import { heroSizes, type Slide } from '../components/ui/HeroCarousel'
 import { serviceCardSizes } from '../components/ui/ServiceCard'
 import { getActivePromos, getCategories, getDisponibles } from '../lib/products'
@@ -13,7 +14,8 @@ import { ADDRESS, EMAIL, HOURS_EDITED, MAP_EMBED_URL, POSTAL_CODE, SOCIAL, WHATS
 import { TODO_HREF } from '../lib/catalog'
 import { OG_MARCA, absoluta, geoDelMapa, rangoDePrecios } from '../lib/seo'
 import { getSiteContent } from '../lib/site-content'
-import { diasPromo } from '../lib/promos'
+import { diasPromo, promoDelPopup } from '../lib/promos'
+import { toPromoViews } from '../lib/promo-view'
 // Fotos stock de Unsplash (licencia libre, sin atribución) que muestran el resultado, hasta que el admin
 // pueda subir las reales (PRI-150). unsplash.com/photos/8Ckj05B7LmM, GUdUmJua9cI, pyeUg7FylSw, O4QUJiQuQss,
 // 0y3DOYVP2bs, KL8EGoKDNcQ, kixK2sNVPyo
@@ -136,6 +138,9 @@ const services = await Promise.all(
   }),
 )
 
+// PRI-571: popup con la promo principal (la destacada si sigue vigente; si no, la primera) y, con varias, el link a todas.
+const principal = promoDelPopup(promos)
+const [popup] = principal ? await toPromoViews([principal]) : []
 const promoLinks = promos.map((p) => ({ title: p.title, href: `/promos/${p.slug}/`, dias: diasPromo(p.weekdays) }))
 
 // "Ver todo" lleva a la primera categoría; desde ahí las pestañas llevan a las demás.
@@ -201,4 +206,9 @@ const localBusinessSchema = {
     catalogHref={catalogHref}
     content={{ sections: content.sections, services, reasons: content.reasons }}
   />
+  {popup && <PromoPopup promo={popup} total={promos.length} />}
 </Layout>
+
+<script>
+  import '../scripts/promo-popup'
+</script>

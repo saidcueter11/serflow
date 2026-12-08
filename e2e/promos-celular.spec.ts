@@ -1,4 +1,4 @@
-import { devices, expect, test, type Page } from '@playwright/test'
+import { devices, expect, test, type Page } from './fixtures/test'
 
 // PRI-526: en el celular, /promos/<slug> llega al final con el dedo, con fotos y sin fotos (builds sembrados de
 // e2e/promos/scenarios.mjs). iPhone emulado en Chromium: CI solo instala Chromium.

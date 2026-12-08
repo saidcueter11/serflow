@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright'
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Page } from './fixtures/test'
 import { MODAL } from './promos/scenarios.mjs'
 
 // PRI-529: /catalogo/<categoría>/<slug>/ es la ficha propia del producto (antes, el muro con el modal abierto). Contra el
