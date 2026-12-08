@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from './fixtures/test'
 
 // PRI-435: en el celular la vista previa baja con la página (fija arriba tapaba media pantalla mientras se elige) y
 // "Ver cómo queda", encima de la barra de Enviar, la trae de vuelta.

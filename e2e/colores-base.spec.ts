@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Page } from './fixtures/test'
 import { coloresDeLaSiembra } from './promos/sembrado.mjs'
 
 // PRI-427: los colores del personalizador salen solo de la base. Lo oculto y lo agregado en el admin: e2e/medios.spec.ts.

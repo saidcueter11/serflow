@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Page } from './fixtures/test'
 import { SITE_URL } from '../src/lib/site.mjs'
 
 // PRI-523: las fotos de las promos abren el mismo modal de foto que el catálogo (PhotoModal). Contra el build sembrado de

@@ -14,6 +14,7 @@ import { WorkCard } from "../src/components/ui/WorkCard";
 import { PromoCard } from "../src/components/ui/PromoCard";
 import { PromoAfiche } from "../src/components/ui/PromoAfiche";
 import { PromoGrid } from "../src/components/ui/PromoGrid";
+import { PromoPopup } from "../src/components/ui/PromoPopup";
 import { PhotoSlot } from "../src/components/ui/PhotoSlot";
 import { MascotSlot } from "../src/components/ui/MascotSlot";
 import { QuickFacts } from "../src/components/ui/QuickFacts";
@@ -114,6 +115,11 @@ defineControls(PromoAfiche, {
 
 defineControls(PromoGrid, {
   children: false,
+});
+
+defineControls(PromoPopup, {
+  promo: { type: "object" },
+  total: { type: "number" },
 });
 
 defineControls(PhotoSlot, {
@@ -323,6 +329,7 @@ defineControls(Costura, {
 });
 
 defineControls(Monograma, {
+  variante: { type: "select" },
   className: { type: "text" },
 });
 

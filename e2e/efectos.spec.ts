@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Page } from './fixtures/test'
 
 // PRI-287, efectos elegidos del laboratorio: 1 foto que crece, 3 titular palabra por palabra, 7 rejilla que se reacomoda.
 // Contra el catálogo real del build; la foto que crece es del modal, que desde PRI-529 es de las promos: esas pruebas van

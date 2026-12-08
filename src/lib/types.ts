@@ -53,6 +53,8 @@ export interface Promo {
   ends_at: string | null
   /** Días en que aplica (PRI-524): ISO, 1 = lunes ... 7 = domingo. Se muestran, no ocultan la promo (PRI-538). Vacío = todos. */
   weekdays?: number[] | null
+  /** La promo principal, la del popup de la portada (PRI-571). Una sola a la vez (índice único parcial). */
+  destacada?: boolean
   sort_order: number
   created_at: string
   updated_at: string
