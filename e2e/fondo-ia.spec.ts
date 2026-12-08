@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs'
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Page } from './fixtures/test'
 
 // PRI-436: quitar un fondo complejo con el modelo del navegador. hat4.jpg es una gorra blanca sobre un fondo blanco con
 // viñeta y sombra: el automático la deja como está (personaliza.spec.ts) y el modelo sí la recorta. Sin personas ni datos.

@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from './fixtures/test'
 
 // PRI-429: con la barra de scroll clásica (Windows) la foto del modal vuelve exactamente a su puesto. Desde PRI-529 el
 // modal es de las promos: contra /promos del build sembrado de 3 promos (4234, e2e/promos/scenarios.mjs). Archivo propio porque

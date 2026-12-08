@@ -1,4 +1,4 @@
-import { expect, test, type Locator, type Page } from '@playwright/test'
+import { expect, test, type Locator, type Page } from './fixtures/test'
 
 // PRI-130: catálogo como galería de fotos contra el catálogo real del build (rejilla pareja en PRI-286; la foto abierta
 // es el modal, ver e2e/modal.spec.ts). No depende de un producto concreto: entra por los links de las categorías.
