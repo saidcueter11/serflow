@@ -78,6 +78,10 @@ test.describe('slug viejo (build sembrado del modal)', () => {
       const res = await request.get(`${origin}/catalogo/${MODAL.categoria.slug}/${MODAL.slugViejo}`, { maxRedirects: 0 })
       expect(res.status()).toBe(301)
       expect(res.headers().location).toBe(nueva)
+      // PRI-563: la URL de antes de /catalogo con el slug viejo también llega en un salto, no pasando por /catalogo/<viejo>/.
+      const vieja = await request.get(`${origin}/products/${MODAL.categoria.slug}/${MODAL.slugViejo}`, { maxRedirects: 0 })
+      expect(vieja.status()).toBe(301)
+      expect(vieja.headers().location).toBe(nueva)
       await page.goto(nueva)
       // PRI-529: la URL nueva es la ficha del producto, no el modal.
       await expect(page.getByRole('heading', { level: 1, name: MODAL.completa.name })).toBeVisible()

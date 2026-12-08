@@ -189,14 +189,18 @@ test('product page: the name arrives first and the S does not enter with it', as
   expect(entrada).toEqual({ nombre: expect.any(Number), antes: [], s: 'none' })
 })
 
+// Sin contar la barra de promos, que con reducir movimiento sigue con un fundido (PRI-563).
+const quietas = (page: Page) =>
+  page.evaluate(() => document.getAnimations().filter((a) => !((a.effect as KeyframeEffect).target as Element | null)?.closest('.promo-bar')).length)
+
 test('reduced motion: nothing animates on the product page and the banner switches without fading', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await irAFicha(page)
-  expect(await page.evaluate(() => document.getAnimations().length)).toBe(0)
+  expect(await quietas(page)).toBe(0)
   await page.goto('/catalogo')
   await chips(page).nth(1).click()
   await expect(chips(page).nth(1)).toHaveAttribute('aria-current', 'page')
   await expect(page.locator('[data-banner-slide]:not([hidden])')).toHaveCount(1)
   await expect(page.locator('[data-banner-slide][data-llega]')).toHaveCount(0)
-  expect(await page.evaluate(() => document.getAnimations().length)).toBe(0)
+  expect(await quietas(page)).toBe(0)
 })

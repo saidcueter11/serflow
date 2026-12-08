@@ -9,7 +9,11 @@ export function hostDeFotos(env) {
   return url ? new URL(url).hostname : undefined
 }
 
-/** Solo https del proyecto propio: lo mismo que image.remotePatterns de astro.config.mjs. */
+/**
+ * Solo https del proyecto propio: lo mismo que image.remotePatterns de astro.config.mjs.
+ * @param {string} url
+ * @param {{ PUBLIC_SUPABASE_FOTOS_URL?: string, PUBLIC_SUPABASE_URL?: string }} [env]
+ */
 export function esUrlPermitida(url, env = import.meta.env) {
   try {
     const u = new URL(url)

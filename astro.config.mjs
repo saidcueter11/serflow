@@ -3,12 +3,12 @@ import { defineConfig, fontProviders } from 'astro/config';
 import tailwindcss from '@tailwindcss/vite';
 import react from '@astrojs/react'
 import sitemap from '@astrojs/sitemap'
-import { appendFile, writeFile } from 'node:fs/promises'
+import { readFile, writeFile } from 'node:fs/promises'
 import sharp from 'sharp'
 import { loadEnv } from 'vite'
 import { loadBusinessOverrides } from './src/lib/business-overrides.mjs'
-import { hostDeFotos } from './src/lib/fotos-host.mjs'
-import { loadSeoBuild, rutaBase } from './src/lib/seo-build.mjs'
+import { esUrlPermitida, hostDeFotos } from './src/lib/fotos-host.mjs'
+import { MARCA_REDIRECTS, itemSitemap, loadSeoBuild } from './src/lib/seo-build.mjs'
 import { SITE_URL } from './src/lib/site.mjs'
 
 // PRI-127: serflow-admin lee /build.json para saber si ya salió lo publicado. La hora se toma aquí, antes de leer
@@ -31,11 +31,11 @@ const business = await loadBusinessOverrides(env.PUBLIC_SUPABASE_URL, env.PUBLIC
 
 const fotosHost = hostDeFotos(env)
 
-// PRI-525: lastmod del sitemap y 301 de las URLs viejas de las fotos. Mismo manejo que los datos del negocio.
-const seo = await loadSeoBuild(env.PUBLIC_SUPABASE_URL, env.PUBLIC_SUPABASE_ANON_KEY).catch((err) => {
+// PRI-525: lastmod y fotos (PRI-563) del sitemap y 301 de las URLs viejas de las fotos. Mismo manejo que los datos del negocio.
+const seo = await loadSeoBuild(env.PUBLIC_SUPABASE_URL, env.PUBLIC_SUPABASE_ANON_KEY, (url) => esUrlPermitida(url, env)).catch((err) => {
   if (process.argv.includes('build')) throw err
-  console.warn(`[seo] sin lastmod ni redirects de slugs: ${err.message}`)
-  return { lastmod: new Map(), redirects: [] }
+  console.warn(`[seo] sin lastmod, fotos ni redirects de slugs: ${err.message}`)
+  return { lastmod: new Map(), fotos: new Map(), redirects: [] }
 })
 
 // https://astro.build/config
@@ -85,19 +85,18 @@ export default defineConfig({
 
   integrations: [
     react(),
-    sitemap({
-      serialize: (item) => {
-        const lastmod = seo.lastmod.get(rutaBase(item.url))
-        return lastmod ? { ...item, lastmod } : item
-      },
-    }),
+    sitemap({ serialize: (item) => itemSitemap(item, seo) }),
     {
       name: 'build-json',
       hooks: {
         'astro:build:done': async ({ dir }) => {
           await writeFile(new URL('build.json', dir), JSON.stringify({ builtAt }))
-          // PRI-525: un 301 por cada URL vieja de una foto (product_slug_redirects), después de las reglas de public/_redirects.
-          if (seo.redirects.length) await appendFile(new URL('_redirects', dir), `\n${seo.redirects.join('\n')}\n`)
+          // PRI-525: un 301 por cada URL vieja de una foto (product_slug_redirects). PRI-563: en la marca de public/_redirects,
+          // antes de la regla general de /products, que si no la gana y la manda en dos saltos.
+          const redirects = new URL('_redirects', dir)
+          const reglas = await readFile(redirects, 'utf8')
+          if (!reglas.includes(MARCA_REDIRECTS)) throw new Error(`public/_redirects sin la línea "${MARCA_REDIRECTS}"`)
+          await writeFile(redirects, reglas.replace(MARCA_REDIRECTS, [MARCA_REDIRECTS, ...seo.redirects].join('\n')))
         },
       },
     },

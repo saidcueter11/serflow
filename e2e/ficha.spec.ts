@@ -34,7 +34,7 @@ const desfase = (page: Page) =>
 test('the product page shows name, price, colors and description, with a single WhatsApp button', async ({ page, isMobile }) => {
   await page.goto(ficha(completa.slug))
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(completa.name)
-  await expect(page).toHaveTitle(`${completa.name} — Serflow`)
+  await expect(page).toHaveTitle(`${completa.name} en Cartagena — Serflow`)
   await expect(page.getByText('$45.000', { exact: true })).toBeVisible()
   await expect(page.getByRole('heading', { name: 'Viene en 4 colores' })).toBeVisible()
   await expect(page.getByRole('list', { name: 'Colores disponibles' }).getByRole('listitem')).toHaveText(MODAL.colores.map((c) => c.name))

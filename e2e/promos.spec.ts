@@ -55,6 +55,27 @@ test.describe('3 promos vigentes y 1 vencida', () => {
     await expect(titulo).toHaveCSS('animation-play-state', 'running')
   })
 
+  // PRI-563: con reducir movimiento los títulos siguen cambiando, con un fundido y sin subir; antes se quedaba el primero.
+  test('home with reduced motion: the bar still rotates the 3, with a fade and no sliding', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.goto('/')
+    const titulos = page.locator('.promo-bar .anim-promo')
+    await expect(titulos).toHaveCount(3)
+    // El reloj de la barra, quieto en un instante (ms desde que arrancó).
+    const en = (ms: number) => page.evaluate((ms) => document.querySelectorAll('.anim-promo').forEach((t) => t.getAnimations().forEach((a) => (a.pause(), (a.currentTime = ms)))), ms)
+    await en(500)
+    await expect(titulos.first()).toHaveCSS('opacity', '1')
+    await expect(titulos.nth(1)).toHaveCSS('opacity', '0')
+    const props = await titulos.nth(1).evaluate((t) =>
+      t.getAnimations().flatMap((a) => (a.effect as KeyframeEffect).getKeyframes().flatMap((k) => Object.keys(k).filter((p) => !['offset', 'computedOffset', 'easing', 'composite'].includes(p)))),
+    )
+    expect(new Set(props)).toEqual(new Set(['opacity']))
+    // A los 5 s le toca a la segunda.
+    await en(5500)
+    await expect(titulos.nth(1)).toHaveCSS('opacity', '1')
+    await expect(titulos.first()).toHaveCSS('opacity', '0')
+  })
+
   test('/promos: 3 promos by sort_order, each with its own prefilled WhatsApp; the expired one is gone', async ({ page, isMobile }) => {
     await page.goto('/promos')
     await expect(page.getByText('3 promos activas')).toBeVisible()

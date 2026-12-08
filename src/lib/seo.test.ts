@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { SITE_URL } from './site.mjs'
 import { MAP_EMBED_URL } from './business'
-import { absoluta, breadcrumbSchema, geoDelMapa, offerSchema, promoOfferSchema, rangoDePrecios, vigenciaPromo } from './seo'
-import { lastmodPorRuta, lineasRedirect, rutaBase } from './seo-build.mjs'
+import { absoluta, breadcrumbSchema, geoDelMapa, offerSchema, promoOfferSchema, rangoDePrecios, tituloFicha, vigenciaPromo } from './seo'
+import { fotosPorRuta, itemSitemap, lastmodPorRuta, lineasRedirect, rutaBase } from './seo-build.mjs'
 
 const url = `${SITE_URL}/catalogo/beisbol/beisbol-26/`
 
@@ -84,10 +84,12 @@ describe('lastmodPorRuta', () => {
 describe('lineasRedirect', () => {
   const fila = (category_slug: string, slug: string, a = { slug: 'camiseta-lakers', categories: { slug: 'basketball' } }) => ({ category_slug, slug, products: a })
 
-  it('un 301 de cada URL vieja a la actual, con la "/" del canonical', () => {
+  it('un 301 de cada URL vieja a la actual, con la "/" del canonical, también desde /products (un solo salto, PRI-563)', () => {
     expect(lineasRedirect([fila('basketball', 'basketball-50'), fila('kids', 'camiseta-lakers')])).toEqual([
       '/catalogo/basketball/basketball-50  /catalogo/basketball/camiseta-lakers/  301',
+      '/products/basketball/basketball-50  /catalogo/basketball/camiseta-lakers/  301',
       '/catalogo/kids/camiseta-lakers  /catalogo/basketball/camiseta-lakers/  301',
+      '/products/kids/camiseta-lakers  /catalogo/basketball/camiseta-lakers/  301',
     ])
   })
 
@@ -101,6 +103,42 @@ describe('lineasRedirect', () => {
         fila('basketball', 'camiseta-lakers'),
       ]),
     ).toEqual([])
+  })
+})
+
+describe('tituloFicha (PRI-563)', () => {
+  it('con la ciudad si cabe en 60 caracteres; si no, solo el nombre', () => {
+    expect(tituloFicha('Gorra negra roja toro bordado')).toBe('Gorra negra roja toro bordado en Cartagena — Serflow')
+    const largo = 'Gorra café desgastada con parche y bordado lateral'
+    expect(tituloFicha(largo)).toBe(`${largo} — Serflow`)
+    expect(tituloFicha('x'.repeat(37))).toHaveLength(60)
+    expect(tituloFicha('x'.repeat(38))).not.toContain('Cartagena')
+  })
+})
+
+describe('fotos del sitemap (PRI-563)', () => {
+  const host = 'https://abc.supabase.co/storage/v1/object/public/fotos'
+  const fotos = fotosPorRuta(
+    [
+      { slug: 'b-1', image_urls: [`${host}/1.jpg`, 'https://otro.com/2.jpg', `${host}/3.jpg`], categories: { slug: 'beisbol' } },
+      { slug: 'b-2', image_urls: ['https://otro.com/4.jpg'], categories: { slug: 'beisbol' } },
+    ],
+    (url) => url.startsWith(host),
+  )
+
+  it('cada ficha con sus fotos del host propio; sin ninguna, sin entrada', () => {
+    expect(fotos.get('/catalogo/beisbol/b-1')).toEqual([`${host}/1.jpg`, `${host}/3.jpg`])
+    expect(fotos.has('/catalogo/beisbol/b-2')).toBe(false)
+  })
+
+  it('la URL del sitemap lleva su lastmod y sus fotos; las demás quedan igual', () => {
+    const lastmod = new Map([['/catalogo/beisbol/b-1', '2026-11-01T00:00:00.000Z']])
+    expect(itemSitemap({ url: `${SITE_URL}/catalogo/beisbol/b-1/` }, { lastmod, fotos })).toEqual({
+      url: `${SITE_URL}/catalogo/beisbol/b-1/`,
+      lastmod: '2026-11-01T00:00:00.000Z',
+      img: [{ url: `${host}/1.jpg` }, { url: `${host}/3.jpg` }],
+    })
+    expect(itemSitemap({ url: `${SITE_URL}/` }, { lastmod, fotos })).toEqual({ url: `${SITE_URL}/` })
   })
 })
 

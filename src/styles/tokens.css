@@ -192,6 +192,9 @@ a.sf-foto:active img { transform: scale(1.03); filter: none; transition-duration
   .sf-bajada[data-vista] .sf-palabra > span { animation: none; }
   .hero-carousel figure:first-of-type img { animation: sf-zoom var(--zoom-duration, 24s) ease-out infinite alternate, sf-asienta var(--motion-asienta) var(--ease-premium); }
 }
+/* PRI-563: la primera foto del hero, si llega después del texto, entra con un fundido (movimiento.ts pone la clase). */
+.hero-carousel img { transition: opacity var(--motion-slow) var(--ease-premium); }
+.hero-carousel img.hero-foto-espera { opacity: 0; }
 /* Lo que sigue al titular va por su cuenta: el pie quieto y el botón entra pronto, sin esperar a la bajada. */
 .anim-enter:has(> h1 .sf-palabra) > * { animation-name: none; }
 .anim-enter:has(> h1 .sf-palabra) > div { animation: sf-sube var(--motion-entrada) var(--ease-premium) 460ms both; }
@@ -249,14 +252,11 @@ li.sf-llega { animation: sf-llega var(--motion-viaje) var(--ease-premium) calc(v
 
 @media (prefers-reduced-motion: reduce) {
   .anim-enter > *, .stitch-title::after, .anim-ticker, .anim-ring, .anim-zoom, .thread-glint,
-  .thread-reveal, .thread-needle, .anim-slide, .anim-bar,
+  .thread-reveal, .thread-needle,
   .sf-palabra > span {
     animation: none !important;
   }
-  /* first-of-type y no first-child: el <style> del carrusel va antes de las fotos */
-  figure.anim-slide:not(:first-of-type) { opacity: 0; }
-  /* Sin animación queda la primera foto: su barra llena y las demás vacías. */
-  .hero-barras > span:not(:first-child) .anim-bar { transform: scaleX(0); }
+  /* El carrusel del hero (.anim-slide) sigue: es un fundido, sin desplazamiento (PRI-563). Sus barras, HeroCarousel. */
   .thread-needle { display: none; }
   .sf-foto img { filter: none !important; transform: none !important; }
   :is(.sf-brillo, .sf-toque, .sf-foto, .sf-foto-texto) { transform: none !important; }

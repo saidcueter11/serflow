@@ -148,6 +148,41 @@ test('scroll: cards fade in from below once, without moving the layout', async (
   expect(atadas).toBe(0)
 })
 
+// PRI-563: en la primera carga, lo que asoma en el borde de abajo ya se pintó: no se esconde para volver a entrar (parpadeo).
+test('first load: what already peeks at the bottom edge stays, only what is entirely below waits', async ({ page }) => {
+  // Lo que está debajo de la pantalla, en su puesto real (sf-espera lo baja 16 px).
+  const esperan = () => page.locator('.sf-espera').evaluateAll((els) => els.map((e) => e.getBoundingClientRect().top - 16))
+  await page.goto('/')
+  await expect(page.locator('.sf-espera').first()).toBeAttached()
+  // Una pantalla en la que lo primero que espera asoma en el borde: su borde de arriba al 96 % del alto.
+  const { width } = page.viewportSize()!
+  await page.setViewportSize({ width, height: Math.ceil((await esperan())[0] / 0.96) })
+  await page.reload()
+  await expect(page.locator('.sf-espera').first()).toBeAttached()
+  const alto = await page.evaluate(() => innerHeight)
+  expect((await esperan()).filter((top) => top < alto)).toEqual([])
+})
+
+// PRI-563: con mala señal la primera foto del hero llega después del texto: entra con un fundido, no de golpe.
+test('hero: a first photo that arrives after the text fades in', async ({ page }) => {
+  await page.goto('/')
+  const foto = page.locator('.hero-carousel figure:first-of-type img')
+  const urls = await foto.evaluate((img: HTMLImageElement) => [img.src, ...img.srcset.split(',').map((c) => new URL(c.trim().split(' ')[0], location.href).href)])
+  let soltar!: () => void
+  const llega = new Promise<void>((ok) => (soltar = ok))
+  await page.route((url) => urls.includes(url.href), async (route) => {
+    await llega
+    await route.continue()
+  })
+  await page.reload({ waitUntil: 'domcontentloaded' })
+  await expect(foto).toHaveClass(/hero-foto-espera/)
+  await expect(foto).toHaveCSS('opacity', '0')
+  soltar()
+  await expect(foto).not.toHaveClass(/hero-foto-espera/)
+  await expect(foto).toHaveCSS('opacity', '1')
+  await expect(foto).toHaveCSS('transition-property', /opacity/)
+})
+
 test('catalog: arriving from another page makes the first rows of the wall enter', async ({ page, isMobile }) => {
   // A 1280x720 el banner llena la pantalla: el muro entra en pantalla solo con más alto.
   if (!isMobile) await page.setViewportSize({ width: 1280, height: 1000 })
