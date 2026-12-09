@@ -1,6 +1,11 @@
 import type { CSSProperties, ReactNode } from 'react'
 
-export type Slide = { src: string; srcSet?: string; sizes?: string; alt: string; position?: string }
+/**
+ * ancha (PRI-13): otro recorte de la misma foto para desktop (desde 48rem). El navegador baja solo una de las dos: el
+ * celular nunca pide la ancha y desktop nunca pide la de src. Va centrada (object-cover): la mitad izquierda del recorte
+ * queda bajo el texto en todos los anchos.
+ */
+export type Slide = { src: string; srcSet?: string; sizes?: string; alt: string; position?: string; ancha?: { src: string; srcSet?: string; sizes?: string } }
 
 /**
  * `sizes` de una foto del hero según su proporción (ancho / alto). Va a sangre con object-cover en .pf-hero (600 de
@@ -55,6 +60,7 @@ export function HeroCarousel({ slides, children, className = '' }: { slides: Sli
         <figure key={s.src} className={`${n > 1 ? 'anim-slide' : ''} absolute inset-0 m-0`} style={delay(i)} aria-hidden={i !== 0 || undefined}>
           {/* En <picture> React no emite su propio preload (PRI-555): la página ya precarga la primera en el <head>. */}
           <picture className="contents">
+            {s.ancha && <source media="(min-width: 48rem)" srcSet={s.ancha.srcSet ?? s.ancha.src} sizes={s.ancha.sizes} />}
             <img
               src={s.src}
               srcSet={s.srcSet}
