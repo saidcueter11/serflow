@@ -155,3 +155,20 @@ test('mobile: the next photo at the edge is as tall as the big one', async ({ pa
     await page.keyboard.press('ArrowRight')
   }
 })
+
+test('Más fotos: every photo has the same height, whole and in its own proportion', async ({ page }) => {
+  // Said, 08-dic ("ok mismo alto"): con "Especial Navidad" salían de 586, 431, 427 y 417 px. Las sembradas son 3:4; se les
+  // pone la proporción de esas cuatro (la que el build deja en --r de cada una).
+  const rs = [0.563, 0.766, 0.773, 0.791]
+  await page.locator('#mas-fotos li').evaluateAll((lis, rs) => lis.forEach((li, k) => (li as HTMLElement).style.setProperty('--r', String(rs[k]))), rs)
+  const lista = await page.locator('#mas-fotos ul').evaluate((ul) => ul.getBoundingClientRect().toJSON())
+  const fotos = await page.locator('#mas-fotos img').evaluateAll((imgs) => imgs.map((i) => i.getBoundingClientRect().toJSON()))
+  expect(fotos).toHaveLength(4)
+  fotos.forEach((f, k) => {
+    expect(f.height, `foto ${k + 1}`).toBeCloseTo(fotos[0].height, 0)
+    expect(Math.abs(f.width / f.height / rs[k] - 1), `foto ${k + 1}`).toBeLessThan(0.02)
+    expect(f.left, `foto ${k + 1}`).toBeGreaterThanOrEqual(lista.left - 0.5)
+    expect(f.right, `foto ${k + 1}`).toBeLessThanOrEqual(lista.right + 0.5)
+  })
+  expect(fotos[0].height).toBeLessThanOrEqual(page.viewportSize()!.height * 0.8 + 0.5)
+})

@@ -13,6 +13,9 @@ import { Section } from '../ui/Section'
 const MAS_FOTOS: Record<number, string> = { 1: '100vw - 96px', 2: '50vw - 52px', 3: '33.33vw - 38px', 4: '25vw - 30px' }
 // PRI-566: la caja tiene la proporción de la foto: se pide al ancho de la columna (el tope de alto solo la angosta).
 const masFotosSizes = (n: number) => `(min-width: 48rem) calc(${MAS_FOTOS[n]}), ${n === 1 ? 'calc(100vw - 32px)' : 'calc(50vw - 20px)'}`
+/** Suma de proporciones de la fila más ancha, con k fotos por fila: con ella todas las fotos de Más fotos miden el mismo alto. */
+const filaMasAncha = (rs: number[], k: number) =>
+  Math.max(...rs.map((_, i) => (i % k ? 0 : rs.slice(i, i + k).reduce((s, r) => s + r, 0))))
 
 /** sizes de la portada en el hero (PRI-555): a sangre con object-cover, como el de la portada del sitio. */
 export const portadaSizes = (r?: number) => heroSizes(r ?? 16 / 9)
@@ -29,6 +32,7 @@ export function PromoDetailPage({ promo, otras }: { promo: PromoView; otras: Pro
   const hayOtras = otras.length > 0
   // Hasta 4 por fila (pf-mas-fotos en tokens.css), cada foto en su proporción (PRI-566).
   const n = Math.min(promo.photos.length, 4)
+  const rs = promo.photos.map((ph) => ph.r ?? 0.8)
   const modal = promoModal(promo)
   // PRI-535: en desktop el hero mide hasta 1920 x 720; una portada más angosta que 16:9 (cuadrada, vertical) a sangre se
   // estira y solo deja ver una franja. Esa se muestra entera (pf-promo-entera en tokens.css).
@@ -73,7 +77,7 @@ export function PromoDetailPage({ promo, otras }: { promo: PromoView; otras: Pro
         </HeroCarousel>
         {n > 0 && (
           <Section id="mas-fotos" title="Más fotos">
-            <ul className="pf-mas-fotos" data-n={n} style={{ '--n': n, '--rmin': Math.min(...promo.photos.map((ph) => ph.r ?? 0.8)) } as CSSProperties}>
+            <ul className="pf-mas-fotos" data-n={n} style={{ '--n': n, '--rfila': filaMasAncha(rs, Math.min(n, 2)), '--rfila-d': filaMasAncha(rs, n) } as CSSProperties}>
               {promo.photos.map((ph, i) => (
                 <li key={i} style={{ '--r': ph.r } as CSSProperties}>
                   {/* PRI-523: abre el modal de foto en esta foto y recorre las de la promo (la portada es la 0 si no es el banner). */}

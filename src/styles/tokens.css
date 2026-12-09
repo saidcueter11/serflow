@@ -463,14 +463,15 @@ li.sf-llega { animation: sf-llega var(--motion-viaje) var(--ease-premium) calc(v
   .pf-promo-botones { flex-direction: row; }
 }
 
-/* Más fotos: siempre una fila llena. Celular: 2 por fila (una sola, a lo ancho). Desktop: hasta 4 por fila.
-   PRI-566: cada foto entera, en su proporción (--r, PromoDetailPage). Con pocas fotos verticales la fila se angosta
-   (centrada) para que la más angosta (--rmin) no pase del 80 % del alto de la pantalla. */
-.pf-mas-fotos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: var(--pf-g); max-width: calc(80svh * var(--rmin) * 2 + var(--pf-g)); margin-inline: auto; }
-.pf-mas-fotos img { display: block; width: 100%; aspect-ratio: var(--r, 0.8); object-fit: cover; border-radius: var(--radius-tile); background: var(--color-surface-2); }
-.pf-mas-fotos[data-n='1'] { grid-template-columns: minmax(0, 1fr); max-width: calc(80svh * var(--rmin)); }
+/* Más fotos: celular 2 por fila (una sola, sola), desktop hasta 4 (--n). PRI-566 (Said, "ok mismo alto"): todas las fotos
+   del mismo alto, enteras y en su proporción (--r, PromoDetailPage); el ancho sale de la proporción y la fila va
+   centrada. El alto es el que deja entrar la fila más ancha (--rfila: suma de sus proporciones), hasta el 80 % de la
+   pantalla. Los cqw son del ancho de la lista. */
+.pf-mas-fotos { --cols: 2; --rf: var(--rfila); container-type: inline-size; display: grid; grid-template-columns: repeat(var(--cols), auto); justify-content: center; justify-items: center; gap: var(--pf-g); }
+.pf-mas-fotos[data-n='1'] { --cols: 1; }
+.pf-mas-fotos img { display: block; height: min(80svh, (100cqw - (var(--cols) - 1) * var(--pf-g)) / var(--rf)); width: auto; aspect-ratio: var(--r, 0.8); object-fit: cover; border-radius: var(--radius-tile); background: var(--color-surface-2); }
 @container pf (min-width: 48rem) {
-  .pf-mas-fotos, .pf-mas-fotos[data-n='1'] { grid-template-columns: repeat(var(--n), minmax(0, 1fr)); max-width: calc(80svh * var(--rmin) * var(--n) + (var(--n) - 1) * var(--pf-g)); }
+  .pf-mas-fotos, .pf-mas-fotos[data-n='1'] { --cols: var(--n); --rf: var(--rfila-d); }
 }
 
 /* Tarjetas de promo (Otras promos y la 404, PromoGrid): una debajo de otra; en desktop una fila llena. */
