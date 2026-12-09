@@ -39,9 +39,9 @@ export function Intro() {
       <p className="text-[13px] font-semibold uppercase tracking-[.12em] text-accent">Decisiones de diseño</p>
       <Lista
         items={[
-          <><B>Desde 48rem</B> (el mismo corte de todo el sitio). En 768-1023 se ve el 53-71 % del ancho del recorte, centrado; se acepta antes que tener un tercer diseño para tablet horizontal.</>,
+          <><B>Desde 48rem</B> (el mismo corte de todo el sitio). En 768-1023 se ve el 49-66 % del ancho del recorte (con el zoom), centrado; se acepta antes que tener un tercer diseño para tablet horizontal.</>,
           <><B>Centrada</B> (object-cover, sin object-position): la mitad izquierda del recorte siempre cae bajo el texto y la mitad derecha siempre a la derecha de la pantalla, en cualquier ancho. Por eso la guía del admin es "lo importante, a la derecha".</>,
-          <><B>Mismo texto y botón</B> que el hero de hoy. El <B>velo de la izquierda llega más lejos</B> que en la portada del sitio (oscuro hasta el 58 %, se apaga en el 82 %): la foto es del cliente, muchas veces de fondo claro, y en 1024 el texto llega a ~57 % del ancho. Así pasa AA sobre una foto blanca. Aplica a toda promo a sangre (también las de 16:9), no a la entera.</>,
+          <><B>Mismo texto y botón</B> que el hero de hoy. El <B>velo de la izquierda cubre el texto entero</B>, medido en px y no en % (oscuro hasta 640 px, se apaga en 900 px): la foto es del cliente, muchas veces de fondo claro, y el texto mide ~585 px en cualquier ancho. Así pasa AA sobre una foto blanca desde 768, y en pantallas anchas la derecha queda limpia para el producto. Aplica a toda promo a sangre (también las de 16:9), no a la entera.</>,
           <><B>Borde conocido:</B> la foto se elige por el ancho de la ventana y el diseño por el del contenedor. En un navegador de escritorio con barra de scroll clásica, entre 768 y ~783 px de ventana se pinta la ancha en el hero de celular. Se acepta: es un ancho de ventana raro y se ve recortada, no rota.</>,
           <><B>Sin portada ancha</B> (promo vieja, se omitió el paso o la foto no pasó la validación del build): entera a la derecha sobre su copia borrosa, como hoy. Una portada que ya es de 16:9 o más ancha sigue a sangre como hoy.</>,
           <><B>Celular sin cambios:</B> la portada 4:5 a sangre. El navegador elige una sola foto (&lt;source media="(min-width: 48rem)"&gt; en HeroCarousel): el celular nunca baja la ancha y el computador nunca baja la 4:5.</>,
@@ -81,7 +81,7 @@ export function Guia() {
       <div className="relative w-full overflow-hidden rounded-tile" style={{ aspectRatio: "2 / 1" }}>
         <img src={FOTO_ANCHA} alt="Recorte 2:1 de ejemplo" className="absolute inset-0 h-full w-full object-cover" />
         {/* Lo que queda bajo el título y el botón: en 1024 el texto llega a ~57 % de la pantalla, ~55 % del recorte. */}
-        <div className="absolute inset-y-0 left-0 bg-primary/55" style={{ width: "55%" }} />
+        <div className="absolute inset-y-0 left-0 w-[66%] bg-gradient-to-r from-primary/60 from-[83%] to-transparent" />
         <span className="absolute bottom-4 left-4 rounded-full border border-accent bg-primary px-3 py-1 text-[13px] font-semibold text-accent">Aquí va el texto</span>
         <Zona x={17.1} y={0} w={65.8} h={100} label="1024 px" />
         <Zona x={0} y={15.3} w={100} h={69.4} label="1920 px" />
@@ -136,7 +136,7 @@ export function TextosAdmin() {
         <Texto donde="Guía sobre la foto">Aquí va el texto · Siempre se ve</Texto>
         <Texto donde="Botón principal">Guardar encuadre</Texto>
         <Texto donde="Botón secundario">Omitir</Texto>
-        <Texto donde="Aviso, recorte de menos de 1440 px de ancho">Esta foto es pequeña para una pantalla grande: en computador se puede ver borrosa. (Aviso, no bloquea.)</Texto>
+        <Texto donde="Aviso que no bloquea, si el recorte mide menos de 1440 px de ancho">Esta foto es pequeña para una pantalla grande: en computador se puede ver borrosa.</Texto>
         <Texto donde="Form, sin portada ancha (portada más angosta que 16:9)">En computador se verá la foto entera. · Botón: Encuadrar para computador</Texto>
         <Texto donde="Form, sin portada ancha (portada de 16:9 o más ancha)">En computador se verá a todo lo ancho, como está. · Botón: Encuadrar para computador</Texto>
         <Texto donde="Form, con portada ancha">Miniatura 2:1 · Botón: Cambiar encuadre</Texto>

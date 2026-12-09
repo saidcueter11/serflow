@@ -60,13 +60,13 @@ export function BoardHeroCarousel() {
       </Row>
       <Row
         name="Con portada ancha"
-        description="PRI-13: slide.ancha es otro recorte de la misma foto para desktop (desde 48rem, por media query del viewport). El navegador baja una sola: el celular la de src, el computador la ancha. Centrada: la mitad izquierda del recorte queda bajo el texto."
+        description="PRI-13: slide.ancha es otro recorte de la misma foto para desktop (desde 48rem, por media query del viewport). El navegador baja una sola: el celular la de src, el computador la ancha. Centrada: la mitad izquierda del recorte queda bajo el texto. En el detalle de promo (pf-promo-hero) el velo de la izquierda es propio: cubre el texto entero en px, no en %, porque la foto es del cliente y suele ser de fondo claro."
       >
         <Demo label="900px · desktop">
           <div className="pf w-[900px]">
             <div className="pf-v">
               {/* En la vida real src y ancha son dos recortes (4:5 y 2:1) de la misma foto; aquí, la misma foto entera. */}
-              <HeroCarousel slides={[{ src: gorrasEstante, alt: "Gorras bordadas en un estante", position: "75% 50%", ancha: { src: gorrasEstante } }]} className="pf-hero pf-promo-hero">
+              <HeroCarousel slides={[{ src: gorrasEstante, alt: "Gorras bordadas en un estante", ancha: { src: gorrasEstante } }]} className="pf-hero pf-promo-hero">
                 <div className="pf-hero-texto">
                   <h1 className="pf-display">2x1 en gorras bordadas</h1>
                 </div>
