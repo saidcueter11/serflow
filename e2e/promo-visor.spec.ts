@@ -42,19 +42,53 @@ test('the cover is not a link or a button: touching it opens nothing', async ({ 
   await expect(dialog(page)).toBeHidden()
 })
 
-test('Más fotos shows each photo whole, in its own proportion', async ({ page }) => {
+/** Las proporciones de las 4 fotos de "Especial Navidad" (subidas antes del recorte del admin, PRI-537): las sembradas son
+ * 3:4, así que se declaran estas en el visor, como las dejaría el build. */
+const NAVIDAD = [0.563, 0.766, 0.773, 0.791]
+
+test('Más fotos: equal 4:5 cards, like the catalog grid, centered crop', async ({ page }) => {
+  // PRI-22 (Said, 09-dic): el detalle de la promo sigue el lineamiento del catálogo, no la proporción de cada foto.
   const fotos = page.locator('#mas-fotos img')
   await expect(fotos).toHaveCount(4)
-  for (const img of await fotos.all()) {
-    await img.scrollIntoViewIfNeeded()
-    await expect(img).toHaveJSProperty('complete', true)
-    const m = await img.evaluate((i: HTMLImageElement) => {
-      const { r } = JSON.parse(i.closest('a')!.dataset.foto!).fotos[Number(i.closest('a')!.dataset.fotoJ)]
-      return { caja: i.clientWidth / i.clientHeight, foto: i.naturalWidth / i.naturalHeight, r }
+  const cajas = await fotos.evaluateAll((imgs) =>
+    imgs.map((i) => ({ ...i.getBoundingClientRect().toJSON(), fit: getComputedStyle(i).objectFit, pos: getComputedStyle(i).objectPosition })),
+  )
+  for (const [k, c] of cajas.entries()) {
+    expect(Math.abs(c.width / c.height / 0.8 - 1), `foto ${k + 1}`).toBeLessThan(0.01)
+    expect(c.width, `foto ${k + 1}`).toBeCloseTo(cajas[0].width, 0)
+    expect(c.fit).toBe('cover')
+    expect(c.pos).toBe('50% 50%')
+  }
+})
+
+test('the viewer frame is 4:5 and the same size photo after photo, whatever the photo proportion', async ({ page }) => {
+  await page.locator('#mas-fotos a').evaluateAll((as, rs) =>
+    as.forEach((a) => {
+      const f = JSON.parse(a.dataset.foto!)
+      f.fotos.forEach((x: { r?: number }, k: number) => (x.r = rs[k % rs.length]))
+      a.dataset.foto = JSON.stringify(f)
+    }),
+  NAVIDAD)
+  await page.locator('#mas-fotos a').first().click()
+  const n = await page.locator('#mas-fotos a').first().evaluate((a) => JSON.parse((a as HTMLElement).dataset.foto!).fotos.length)
+  const medidas: { w: number; h: number }[] = []
+  for (let k = 0; k < n; k++) {
+    await quieta(page)
+    const m = await marco(page).evaluate((el) => {
+      const img = el.querySelector<HTMLImageElement>('.mx-foto')!
+      return { w: (el as HTMLElement).offsetWidth, h: (el as HTMLElement).offsetHeight, iw: img.offsetWidth, ih: img.offsetHeight, fit: getComputedStyle(img).objectFit }
     })
-    // La caja tiene la proporción de la foto que bajó, y esa es la de la foto original (r, medida en el build): ±2 %.
-    expect(Math.abs(m.caja / m.foto - 1)).toBeLessThan(0.02)
-    expect(Math.abs(m.foto / m.r - 1)).toBeLessThan(0.02)
+    expect(Math.abs(m.w / m.h / 0.8 - 1), `foto ${k + 1}`).toBeLessThan(0.01)
+    // La foto llena el marco (encuadre centrado), como en el catálogo: sin franjas a los lados.
+    expect(m.fit).toBe('cover')
+    expect(m.iw).toBeCloseTo(m.w, 0)
+    expect(m.ih).toBeCloseTo(m.h, 0)
+    medidas.push(m)
+    if (k < n - 1) await page.keyboard.press('ArrowRight')
+  }
+  for (const [k, m] of medidas.entries()) {
+    expect(m.w, `foto ${k + 1}`).toBeCloseTo(medidas[0].w, 0)
+    expect(m.h, `foto ${k + 1}`).toBeCloseTo(medidas[0].h, 0)
   }
 })
 
@@ -154,26 +188,4 @@ test('mobile: the next photo at the edge is as tall as the big one', async ({ pa
     expect((await caja(page, '.mx-vecina-sig img')).height, `foto ${k + 1}`).toBeCloseTo(grande, 0)
     await page.keyboard.press('ArrowRight')
   }
-})
-
-test('Más fotos: every photo has the same height, whole and in its own proportion', async ({ page }) => {
-  // Said, 08-dic ("ok mismo alto"): con "Especial Navidad" salían de 586, 431, 427 y 417 px. Las sembradas son 3:4; se les
-  // pone la proporción de esas cuatro como la dejaría el build: --r en cada una y, en la lista, la suma de la fila más
-  // ancha (2 por fila en el celular, 4 en desktop).
-  const rs = [0.563, 0.766, 0.773, 0.791]
-  await page.locator('#mas-fotos ul').evaluate((ul, rs) => {
-    ul.querySelectorAll('li').forEach((li, k) => li.style.setProperty('--r', String(rs[k])))
-    ul.style.setProperty('--rfila', String(Math.max(rs[0] + rs[1], rs[2] + rs[3])))
-    ul.style.setProperty('--rfila-d', String(rs.reduce((s, r) => s + r, 0)))
-  }, rs)
-  const lista = await page.locator('#mas-fotos .pf-mas-fotos-caja').evaluate((ul) => ul.getBoundingClientRect().toJSON())
-  const fotos = await page.locator('#mas-fotos img').evaluateAll((imgs) => imgs.map((i) => i.getBoundingClientRect().toJSON()))
-  expect(fotos).toHaveLength(4)
-  fotos.forEach((f, k) => {
-    expect(f.height, `foto ${k + 1}`).toBeCloseTo(fotos[0].height, 0)
-    expect(Math.abs(f.width / f.height / rs[k] - 1), `foto ${k + 1}`).toBeLessThan(0.02)
-    expect(f.left, `foto ${k + 1}`).toBeGreaterThanOrEqual(lista.left - 0.5)
-    expect(f.right, `foto ${k + 1}`).toBeLessThanOrEqual(lista.right + 0.5)
-  })
-  expect(fotos[0].height).toBeLessThanOrEqual(page.viewportSize()!.height * 0.8 + 0.5)
 })
