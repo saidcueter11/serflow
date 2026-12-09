@@ -608,10 +608,12 @@ dialog.mx-sale .mx-velo { animation: mx-apaga var(--motion-vuelve) var(--ease-ou
      son botones. */
   .mx-pista { position: relative; flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; animation: sf-sube var(--motion-slow) var(--ease-premium) both; touch-action: pan-y; container-type: size; }
   /* PRI-566: el mismo alto para todas las fotos de la prenda, el que deja la más ancha (--mx-rmax, photo-modal.ts); el
-     ancho sale de la proporción de cada una. */
-  .mx-marco { height: min(100cqh, (100cqw - 64px) / var(--mx-rmax, var(--mx-r, 0.8))); }
+     ancho sale de la proporción de cada una. Las orillas de la anterior y la siguiente tienen ese mismo alto: al deslizar,
+     la que entra no cambia de tamaño (prueba del 03-dic: 435 a 412 px). Los cq se resuelven contra .mx-pista. */
+  .mx-pista { --mx-alto: min(100cqh, (100cqw - 64px) / var(--mx-rmax, 0.8)); }
+  .mx-marco { height: var(--mx-alto); }
   .mx-vecina { display: block; position: absolute; top: 50%; translate: 0 -50%; width: calc(100cqw - 64px); opacity: 0.6; }
-  .mx-vecina img { display: block; width: 100%; aspect-ratio: 3 / 4; object-fit: cover; border-radius: var(--radius-tile); }
+  .mx-vecina img { display: block; width: 100%; height: var(--mx-alto); object-fit: cover; border-radius: var(--radius-tile); }
   /* La orilla se ve de 24 pero se toca en 32. */
   .mx-vecina::after { content: ''; position: absolute; top: 0; bottom: 0; width: 32px; }
   .mx-vecina-ant::after { right: -8px; }

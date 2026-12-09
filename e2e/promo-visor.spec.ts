@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Page } from './fixtures/test'
 
 // PRI-566: el detalle de una promo contra el build sembrado de 3 promos (e2e/promos/scenarios.mjs): "2x1 en gorras
 // bordadas" tiene banner y 4 fotos de producto. Medidas del reporte: escritorio 1440 x 900 y celular 390 x 844.
@@ -105,4 +105,53 @@ test('mobile: photos of different proportions keep the same viewer height', asyn
   await page.keyboard.press('ArrowRight')
   await quieta(page)
   expect((await caja(page, '.mx-marco')).height).toBeCloseTo(antes, 0)
+})
+
+test('the viewer fits the screen while the photo is still loading', async ({ page }) => {
+  await expect(page.locator('#mas-fotos img').first()).toHaveJSProperty('complete', true)
+  // Prueba manual del 03-dic: el visor se salía de la pantalla mientras bajaba la foto. Las fotos no bajan hasta el final.
+  let soltar!: () => void
+  const espera = new Promise<void>((ok) => (soltar = ok))
+  await page.route(/\.(webp|jpe?g|png)(\?|$)/, async (r) => {
+    await espera
+    await r.continue().catch(() => {})
+  })
+  await page.locator('#mas-fotos a').first().click()
+  const { width: ancho, height: alto } = page.viewportSize()!
+  for (let k = 0; k < 3; k++) {
+    await expect(marco(page)).toHaveAttribute('data-cargando', '')
+    // Sin el brillo, que se repite sin fin.
+    await dialog(page).evaluate((d) =>
+      Promise.all(d.getAnimations({ subtree: true }).filter((a) => a.effect?.getComputedTiming().iterations !== Infinity).map((a) => a.finished)),
+    )
+    for (const sel of ['.mx-marco', '.mx-cat', '.mx-pedir a']) {
+      const r = await dialog(page).locator(sel).evaluate((el) => el.getBoundingClientRect().toJSON())
+      expect(r.top, `${sel}, foto ${k + 1}`).toBeGreaterThanOrEqual(0)
+      expect(r.left, `${sel}, foto ${k + 1}`).toBeGreaterThanOrEqual(0)
+      expect(r.bottom, `${sel}, foto ${k + 1}`).toBeLessThanOrEqual(alto)
+      expect(r.right, `${sel}, foto ${k + 1}`).toBeLessThanOrEqual(ancho)
+    }
+    if (k < 2) await page.keyboard.press('ArrowRight')
+  }
+  soltar()
+})
+
+test('mobile: the next photo at the edge is as tall as the big one', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'mobile only')
+  // Prueba manual del 03-dic con "Especial Navidad": la orilla de la siguiente medía 435 y la grande 412. Pasa con una foto
+  // más ancha que 3:4 (allá 0,79); las sembradas son 3:4, así que se declara una así.
+  await page.locator('#mas-fotos a').evaluateAll((as) =>
+    as.forEach((a) => {
+      const f = JSON.parse(a.dataset.foto!)
+      f.fotos[2].r = 0.79
+      a.dataset.foto = JSON.stringify(f)
+    }),
+  )
+  await page.locator('#mas-fotos a').first().click()
+  for (let k = 0; k < 3; k++) {
+    await quieta(page)
+    const grande = (await caja(page, '.mx-marco')).height
+    expect((await caja(page, '.mx-vecina-sig img')).height, `foto ${k + 1}`).toBeCloseTo(grande, 0)
+    await page.keyboard.press('ArrowRight')
+  }
 })
