@@ -466,10 +466,12 @@ li.sf-llega { animation: sf-llega var(--motion-viaje) var(--ease-premium) calc(v
 /* Más fotos: celular 2 por fila (una sola, sola), desktop hasta 4 (--n). PRI-566 (Said, "ok mismo alto"): todas las fotos
    del mismo alto, enteras y en su proporción (--r, PromoDetailPage); el ancho sale de la proporción y la fila va
    centrada. El alto es el que deja entrar la fila más ancha (--rfila: suma de sus proporciones), hasta el 80 % de la
-   pantalla. Cada fila centrada con el aire de siempre (flex, no columnas compartidas). Los cqw son del ancho de la lista. */
-.pf-mas-fotos { --cols: 2; --rf: var(--rfila); container-type: inline-size; display: flex; flex-wrap: wrap; justify-content: center; gap: var(--pf-g); }
+   pantalla. Cada fila centrada con el aire de siempre (flex, no columnas compartidas); la lista abraza su fila, sin
+   huecos a los lados. Los cqw son del ancho de la sección (pf-mas-fotos-caja). */
+.pf-mas-fotos-caja { container-type: inline-size; }
+.pf-mas-fotos { --cols: 2; --rf: var(--rfila); display: flex; flex-wrap: wrap; justify-content: center; gap: var(--pf-g); width: fit-content; max-width: 100%; margin-inline: auto; }
 .pf-mas-fotos[data-n='1'] { --cols: 1; }
-.pf-mas-fotos img { display: block; height: min(80svh, (100cqw - (var(--cols) - 1) * var(--pf-g)) / var(--rf)); width: auto; aspect-ratio: var(--r, 0.8); object-fit: cover; border-radius: var(--radius-tile); background: var(--color-surface-2); }
+.pf-mas-fotos img { display: block; height: min(80svh, (100cqw - (var(--cols) - 1) * var(--pf-g) - 1px) / var(--rf)); width: auto; aspect-ratio: var(--r, 0.8); object-fit: cover; border-radius: var(--radius-tile); background: var(--color-surface-2); }
 @container pf (min-width: 48rem) {
   .pf-mas-fotos, .pf-mas-fotos[data-n='1'] { --cols: var(--n); --rf: var(--rfila-d); }
 }

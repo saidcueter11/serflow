@@ -166,7 +166,7 @@ test('Más fotos: every photo has the same height, whole and in its own proporti
     ul.style.setProperty('--rfila', String(Math.max(rs[0] + rs[1], rs[2] + rs[3])))
     ul.style.setProperty('--rfila-d', String(rs.reduce((s, r) => s + r, 0)))
   }, rs)
-  const lista = await page.locator('#mas-fotos ul').evaluate((ul) => ul.getBoundingClientRect().toJSON())
+  const lista = await page.locator('#mas-fotos .pf-mas-fotos-caja').evaluate((ul) => ul.getBoundingClientRect().toJSON())
   const fotos = await page.locator('#mas-fotos img').evaluateAll((imgs) => imgs.map((i) => i.getBoundingClientRect().toJSON()))
   expect(fotos).toHaveLength(4)
   fotos.forEach((f, k) => {

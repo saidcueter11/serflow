@@ -77,6 +77,7 @@ export function PromoDetailPage({ promo, otras }: { promo: PromoView; otras: Pro
         </HeroCarousel>
         {n > 0 && (
           <Section id="mas-fotos" title="Más fotos">
+            <div className="pf-mas-fotos-caja">
             <ul className="pf-mas-fotos" data-n={n} style={{ '--n': n, '--rfila': filaMasAncha(rs, Math.min(n, 2)), '--rfila-d': filaMasAncha(rs, n) } as CSSProperties}>
               {promo.photos.map((ph, i) => (
                 <li key={i} style={{ '--r': ph.r } as CSSProperties}>
@@ -92,6 +93,7 @@ export function PromoDetailPage({ promo, otras }: { promo: PromoView; otras: Pro
                 </li>
               ))}
             </ul>
+            </div>
           </Section>
         )}
         {hayOtras && (
