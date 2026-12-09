@@ -158,9 +158,14 @@ test('mobile: the next photo at the edge is as tall as the big one', async ({ pa
 
 test('Más fotos: every photo has the same height, whole and in its own proportion', async ({ page }) => {
   // Said, 08-dic ("ok mismo alto"): con "Especial Navidad" salían de 586, 431, 427 y 417 px. Las sembradas son 3:4; se les
-  // pone la proporción de esas cuatro (la que el build deja en --r de cada una).
+  // pone la proporción de esas cuatro como la dejaría el build: --r en cada una y, en la lista, la suma de la fila más
+  // ancha (2 por fila en el celular, 4 en desktop).
   const rs = [0.563, 0.766, 0.773, 0.791]
-  await page.locator('#mas-fotos li').evaluateAll((lis, rs) => lis.forEach((li, k) => (li as HTMLElement).style.setProperty('--r', String(rs[k]))), rs)
+  await page.locator('#mas-fotos ul').evaluate((ul, rs) => {
+    ul.querySelectorAll('li').forEach((li, k) => li.style.setProperty('--r', String(rs[k])))
+    ul.style.setProperty('--rfila', String(Math.max(rs[0] + rs[1], rs[2] + rs[3])))
+    ul.style.setProperty('--rfila-d', String(rs.reduce((s, r) => s + r, 0)))
+  }, rs)
   const lista = await page.locator('#mas-fotos ul').evaluate((ul) => ul.getBoundingClientRect().toJSON())
   const fotos = await page.locator('#mas-fotos img').evaluateAll((imgs) => imgs.map((i) => i.getBoundingClientRect().toJSON()))
   expect(fotos).toHaveLength(4)
