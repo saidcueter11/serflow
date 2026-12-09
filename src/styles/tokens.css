@@ -530,8 +530,9 @@ dialog.mx::backdrop { background: transparent; }
 .mx-prod:disabled { opacity: 0.3; }
 
 /* PRI-22 (Said, 09-dic): el marco es 4:5 fijo, como las fotos del catálogo, sea cual sea la foto; la foto lo llena con
-   encuadre centrado. Tiene su forma desde antes de que baje la foto: nada salta al llegar ni al pasar de foto. */
-.mx-marco { position: relative; flex: none; aspect-ratio: 4 / 5; border-radius: var(--radius-tile); }
+   encuadre centrado. Tiene su forma desde antes de que baje la foto: nada salta al llegar ni al pasar de foto. min-height 0:
+   sin él, el mínimo automático de aspect-ratio toma el alto de una foto más angosta y estira el marco. */
+.mx-marco { position: relative; flex: none; aspect-ratio: 4 / 5; min-height: 0; border-radius: var(--radius-tile); }
 .mx-foto { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: inherit; }
 /* Esperando: el brillo sobre la superficie, en fundido para que una espera cortísima no parpadee. */
 .mx-brillo { display: none; position: absolute; inset: 0; overflow: hidden; border-radius: inherit; background: var(--color-surface-2); animation: sf-funde var(--motion-med) var(--ease-out) both; }

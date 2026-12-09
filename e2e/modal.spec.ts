@@ -32,7 +32,7 @@ async function openCategory(page: Page) {
   throw new Error('No category with 3+ photos')
 }
 
-test('tapping a promo photo opens the modal: whole photo, counter, name and Pedir por WhatsApp', async ({ page, isMobile }) => {
+test('tapping a promo photo opens the modal: 4:5 photo, counter, name and Pedir por WhatsApp', async ({ page, isMobile }) => {
   await page.goto(PROMOS)
   const tile = tiles(page).first()
   const photo = (await tile.getAttribute('href'))!
@@ -44,7 +44,8 @@ test('tapping a promo photo opens the modal: whole photo, counter, name and Pedi
   await expect(dialog(page).getByText(`1 / ${await tiles(page).count()}`)).toBeVisible()
   const { titulo, alt } = JSON.parse((await tile.getAttribute('data-foto'))!)
   await expect(dialog(page).getByRole('heading', { level: 2 })).toHaveText(titulo)
-  await expect(foto(page)).toHaveCSS('object-fit', 'contain')
+  // PRI-22: marco 4:5 fijo como el catálogo; la foto lo llena con encuadre centrado.
+  await expect(foto(page)).toHaveCSS('object-fit', 'cover')
   expect(alt).toMatch(/\S/)
   await expect(foto(page)).toHaveAttribute('alt', alt)
 
