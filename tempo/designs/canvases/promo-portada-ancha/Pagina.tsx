@@ -19,7 +19,8 @@ function PromoPagina({ promo, ancho, alto }: { promo: PromoView; ancho: number; 
 }
 
 // Con portada ancha: a sangre en cada ancho de computador.
-export const ConAncha1024 = () => <PromoPagina promo={CON_ANCHA} ancho={1024} />;
+export const ConAncha768 = () => <PromoPagina promo={CON_ANCHA} ancho={768} />;
+export const ConAncha1024 =() => <PromoPagina promo={CON_ANCHA} ancho={1024} />;
 export const ConAncha1440 = () => <PromoPagina promo={CON_ANCHA} ancho={1440} />;
 export const ConAncha1920 = () => <PromoPagina promo={CON_ANCHA} ancho={1920} />;
 // Sin portada ancha: como hoy (entera a la derecha sobre su copia borrosa).

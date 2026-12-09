@@ -5,8 +5,7 @@ import { Thread } from "../../../../src/components/ui/Thread";
 import { Palabras } from "../../../../src/components/ui/Palabras";
 import { Code, Demo, PageFrame, PageTitle, Row } from "../Chrome";
 import { HOME_SLIDES, PROMOS_SAMPLE } from "../app-shell/portada";
-import mtqVertical from "../../../../src/assets/images/miTierraQuerida/miTierraQuerida2.webp";
-import mtqAncha from "../../../../src/assets/miTierraQuerida.jpg";
+import gorrasEstante from "../../../../src/assets/images/stock/gorras-estante.jpg";
 
 export const USOS_SAMPLE = ["Uniformes para tu equipo", "Gorras con el logo de tu negocio", "Camisetas para tu evento", "Regalos con tu foto"];
 
@@ -66,9 +65,10 @@ export function BoardHeroCarousel() {
         <Demo label="900px · desktop">
           <div className="pf w-[900px]">
             <div className="pf-v">
-              <HeroCarousel slides={[{ src: mtqVertical, alt: "Gorra bordada de Mi Tierra Querida", ancha: { src: mtqAncha } }]} className="pf-hero">
+              {/* En la vida real src y ancha son dos recortes (4:5 y 2:1) de la misma foto; aquí, la misma foto entera. */}
+              <HeroCarousel slides={[{ src: gorrasEstante, alt: "Gorras bordadas en un estante", position: "75% 50%", ancha: { src: gorrasEstante } }]} className="pf-hero pf-promo-hero">
                 <div className="pf-hero-texto">
-                  <h1 className="pf-display">Mi Tierra Querida: 2x1 en gorras</h1>
+                  <h1 className="pf-display">2x1 en gorras bordadas</h1>
                 </div>
               </HeroCarousel>
             </div>

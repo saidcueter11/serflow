@@ -4,8 +4,9 @@ import mtq2 from "../../../../src/assets/images/miTierraQuerida/miTierraQuerida2
 import mtq5 from "../../../../src/assets/images/miTierraQuerida/miTierraQuerida5.webp";
 import basket1 from "../../../../src/assets/images/basket/basket1.webp";
 import moda1 from "../../../../src/assets/images/moda/moda1.webp";
-// Recortes de la misma foto (src/assets/miTierraQuerida.jpg, 3:2), como los haría el admin: la portada 4:5 de siempre y
-// la portada ancha 2:1 con el guacamayo en la mitad derecha.
+// Recortes de la misma foto (src/assets/images/stock/gorras-estante.jpg, 3:2, la del inicio), como los haría el admin: la
+// portada 4:5 de siempre y la portada ancha 2:1 con la gorra rosada a la derecha. Fondo claro a propósito: es el caso
+// difícil para el contraste del texto (las fotos del cliente suelen ser de fondo claro).
 import portada from "./fotos/portada-4x5.jpg";
 import ancha from "./fotos/ancha-2x1.jpg";
 
@@ -13,15 +14,15 @@ export const LOGO: string = logo;
 export const FOTO_ANCHA: string = ancha;
 
 const base: PromoView = {
-  slug: "mi-tierra-querida-2x1",
-  title: "Mi Tierra Querida: 2x1 en gorras",
-  description: "Llévate dos gorras bordadas de la colección y paga una. Escríbenos y te mostramos los modelos que hay.",
+  slug: "gorras-bordadas-2x1",
+  title: "2x1 en gorras bordadas",
+  description: "Llévate dos gorras bordadas y paga una. Escríbenos y te mostramos los modelos que tenemos.",
   endsAt: "2026-12-31T23:59:59-05:00",
   dias: null,
-  cover: { src: portada, alt: "Mi Tierra Querida: 2x1 en gorras", r: 0.8 },
+  cover: { src: portada, alt: "2x1 en gorras bordadas", r: 0.8 },
   photos: [
-    { src: mtq2, alt: "Mi Tierra Querida: 2x1 en gorras, foto 2", r: 0.75 },
-    { src: mtq5, alt: "Mi Tierra Querida: 2x1 en gorras, foto 3", r: 0.75 },
+    { src: mtq2, alt: "2x1 en gorras bordadas, foto 2", r: 0.75 },
+    { src: mtq5, alt: "2x1 en gorras bordadas, foto 3", r: 0.75 },
   ],
 };
 

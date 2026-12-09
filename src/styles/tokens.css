@@ -367,6 +367,13 @@ li.sf-llega { animation: sf-llega var(--motion-viaje) var(--ease-premium) calc(v
   .hero-barras { left: auto; right: var(--pf-m); bottom: 56px; }
   .hero-barras > span { width: 40px; }
   .pf-promo-hero .pf-hero-texto > h1 { max-width: 14ch; }
+  /* PRI-13: a sangre, la portada de la promo es una foto del cliente (a menudo de fondo claro) y en 1024 el texto llega
+     a ~57 % del ancho: el velo de la izquierda llega más lejos que el de la portada del sitio, para que el texto pase AA. */
+  .pf-promo-hero:not(.pf-promo-entera) .hero-velo {
+    background:
+      linear-gradient(to right, color-mix(in srgb, var(--color-primary) 92%, transparent) 30%, color-mix(in srgb, var(--color-primary) 70%, transparent) 58%, transparent 82%),
+      linear-gradient(to top, color-mix(in srgb, var(--color-primary) 85%, transparent), color-mix(in srgb, var(--color-primary) 40%, transparent) 45%, transparent 75%);
+  }
   /* PRI-535: portada más angosta que el hero, entera y centrada en la mitad derecha (pegada al borde dejaba un hueco al
      centro en 1920); el texto queda sobre el velo de la mitad izquierda. */
   .pf-promo-entera { isolation: isolate; }

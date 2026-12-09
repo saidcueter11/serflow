@@ -31,9 +31,9 @@ export function Intro() {
       </p>
       <Lista
         items={[
-          <><B>Fila 1:</B> promo con portada ancha en 1024, 1440 y 1920. Página real (PromoDetailPage) con la cabecera y el pie.</>,
-          <><B>Fila 2:</B> la misma promo sin portada ancha (como hoy, PRI-535) en 1024 y 1440, y el celular de 390, que no cambia.</>,
-          <><B>Abajo:</B> la guía del recortador 2:1 (qué se ve en cada ancho) y los textos del paso del admin, para Serflow Admin · Diseño.</>,
+          <><B>Fila 1:</B> promo con portada ancha en 768, 1024, 1440 y 1920. Página real (PromoDetailPage) con la cabecera y el pie.</>,
+          <><B>Fila 2:</B> la misma promo sin portada ancha (como hoy, PRI-535) en 1024 y 1440, el celular de 390, que no cambia, y a la derecha la guía del recortador 2:1 y los textos del paso del admin, para Serflow Admin · Diseño.</>,
+          <>La foto de ejemplo es de fondo claro a propósito: es el caso difícil para leer el texto, y el de muchas fotos del taller.</>,
         ]}
       />
       <p className="text-[13px] font-semibold uppercase tracking-[.12em] text-accent">Decisiones de diseño</p>
@@ -41,7 +41,8 @@ export function Intro() {
         items={[
           <><B>Desde 48rem</B> (el mismo corte de todo el sitio). En 768-1023 se ve el 53-71 % del ancho del recorte, centrado; se acepta antes que tener un tercer diseño para tablet horizontal.</>,
           <><B>Centrada</B> (object-cover, sin object-position): la mitad izquierda del recorte siempre cae bajo el texto y la mitad derecha siempre a la derecha de la pantalla, en cualquier ancho. Por eso la guía del admin es "lo importante, a la derecha".</>,
-          <><B>Mismo velo y mismo texto</B> que el hero de hoy: no se toca tipografía, botón ni velo. Solo cambia la foto.</>,
+          <><B>Mismo texto y botón</B> que el hero de hoy. El <B>velo de la izquierda llega más lejos</B> que en la portada del sitio (oscuro hasta el 58 %, se apaga en el 82 %): la foto es del cliente, muchas veces de fondo claro, y en 1024 el texto llega a ~57 % del ancho. Así pasa AA sobre una foto blanca. Aplica a toda promo a sangre (también las de 16:9), no a la entera.</>,
+          <><B>Borde conocido:</B> la foto se elige por el ancho de la ventana y el diseño por el del contenedor. En un navegador de escritorio con barra de scroll clásica, entre 768 y ~783 px de ventana se pinta la ancha en el hero de celular. Se acepta: es un ancho de ventana raro y se ve recortada, no rota.</>,
           <><B>Sin portada ancha</B> (promo vieja, se omitió el paso o la foto no pasó la validación del build): entera a la derecha sobre su copia borrosa, como hoy. Una portada que ya es de 16:9 o más ancha sigue a sangre como hoy.</>,
           <><B>Celular sin cambios:</B> la portada 4:5 a sangre. El navegador elige una sola foto (&lt;source media="(min-width: 48rem)"&gt; en HeroCarousel): el celular nunca baja la ancha y el computador nunca baja la 4:5.</>,
           <><B>Movimiento:</B> el de hoy. Zoom lento de la foto y el texto entra palabra por palabra; con reducir movimiento, sin zoom.</>,
@@ -73,39 +74,41 @@ export function Guia() {
   return (
     <Hoja eyebrow="PRI-13 · Para Serflow Admin · Diseño" titulo="Guía del encuadre 2:1" ancho={1100}>
       <p>
-        El hero de computador mide 720 px de alto y el ancho de la pantalla. El recorte 2:1 va centrado, así que según el
-        ancho se pierde un poco a los lados (pantallas angostas) o arriba y abajo (pantallas anchas). Lo que está dentro
-        del recuadro punteado <B>se ve siempre, de 1024 a 1920</B>.
+        El hero de computador mide 720 px de alto y el ancho de la pantalla. El recorte 2:1 va centrado y con el zoom lento
+        del hero (hasta 1,08), así que según el ancho se pierde un poco a los lados (pantallas angostas) o arriba y abajo
+        (pantallas anchas). Lo que está dentro del recuadro punteado <B>se ve siempre, de 1024 a 1920</B>, aun con el zoom.
       </p>
       <div className="relative w-full overflow-hidden rounded-tile" style={{ aspectRatio: "2 / 1" }}>
         <img src={FOTO_ANCHA} alt="Recorte 2:1 de ejemplo" className="absolute inset-0 h-full w-full object-cover" />
-        {/* La mitad izquierda queda bajo el título y el botón. */}
-        <div className="absolute inset-y-0 left-0 w-1/2 bg-primary/55" />
-        <span className="absolute bottom-4 left-4 rounded-full bg-primary px-3 py-1 text-[13px] font-semibold text-ink">Aquí va el texto</span>
-        <Zona x={14.4} y={0} w={71.2} h={100} label="1024 px" />
-        <Zona x={0} y={12.5} w={100} h={75} label="1920 px" />
-        <Zona x={14.4} y={12.5} w={71.2} h={75} label="Siempre se ve" punteada />
+        {/* Lo que queda bajo el título y el botón: en 1024 el texto llega a ~57 % de la pantalla, ~55 % del recorte. */}
+        <div className="absolute inset-y-0 left-0 bg-primary/55" style={{ width: "55%" }} />
+        <span className="absolute bottom-4 left-4 rounded-full border border-accent bg-primary px-3 py-1 text-[13px] font-semibold text-accent">Aquí va el texto</span>
+        <Zona x={17.1} y={0} w={65.8} h={100} label="1024 px" />
+        <Zona x={0} y={15.3} w={100} h={69.4} label="1920 px" />
+        <Zona x={17.1} y={15.3} w={65.8} h={69.4} label="Siempre se ve" punteada />
       </div>
       <table className="w-full text-left text-[14px]">
         <thead className="text-ink">
           <tr>
             <th className="py-1 font-semibold">Pantalla</th>
-            <th className="py-1 font-semibold">Qué se ve del recorte</th>
+            <th className="py-1 font-semibold">Qué se ve del recorte (con el zoom al máximo)</th>
           </tr>
         </thead>
         <tbody>
-          <tr><td className="py-1">768</td><td>53 % del ancho, centrado (tablet horizontal)</td></tr>
-          <tr><td className="py-1">1024</td><td>71 % del ancho, centrado</td></tr>
-          <tr><td className="py-1">1280</td><td>89 % del ancho</td></tr>
-          <tr><td className="py-1">1440</td><td>Todo</td></tr>
-          <tr><td className="py-1">1920</td><td>75 % del alto, centrado</td></tr>
+          <tr><td className="py-1">768</td><td>49 % del ancho, centrado (tablet horizontal)</td></tr>
+          <tr><td className="py-1">1024</td><td>66 % del ancho, centrado</td></tr>
+          <tr><td className="py-1">1280</td><td>82 % del ancho, centrado</td></tr>
+          <tr><td className="py-1">1440</td><td>93 %: casi todo</td></tr>
+          <tr><td className="py-1">1920</td><td>69 % del alto, centrado</td></tr>
+          <tr><td className="py-1">2560</td><td>52 % del alto: en pantallas más anchas que 1920 se pierde más arriba y abajo</td></tr>
         </tbody>
       </table>
       <p className="text-[13px] font-semibold uppercase tracking-[.12em] text-accent">En el recortador (image-crop, PRI-537)</p>
       <Lista
         items={[
           <>Proporción fija <B>2:1</B>, desde la misma foto original de la portada.</>,
-          <>Encima del recorte, dos guías: la <B>mitad izquierda sombreada</B> con la etiqueta "Aquí va el texto" y el <B>recuadro punteado</B> "Siempre se ve" (14 % a 86 % del ancho, 12,5 % a 87,5 % del alto). Ninguna se guarda en la foto.</>,
+          <>Encima del recorte, dos guías: la <B>izquierda sombreada</B> (hasta el 55 % del ancho) con la etiqueta "Aquí va el texto" y el <B>recuadro punteado</B> "Siempre se ve" (17 % a 83 % del ancho, 15 % a 85 % del alto). Ninguna se guarda en la foto.</>,
+          <><B>Foto vertical con el producto al centro:</B> el 2:1 sale de todo su ancho y el producto queda en parte bajo el texto. Ahí conviene "Omitir" (se ve entera, como hoy). Lo dice la ayuda del paso.</>,
         ]}
       />
     </Hoja>
@@ -129,12 +132,15 @@ export function TextosAdmin() {
       </p>
       <div className="flex flex-col gap-3 text-[15px]">
         <Texto donde="Título del paso">Encuadre para computador</Texto>
-        <Texto donde="Ayuda debajo del título">En computador la foto va a todo lo ancho. Deja lo importante en la mitad derecha y dentro del recuadro: la izquierda queda debajo del título.</Texto>
+        <Texto donde="Ayuda debajo del título">En computador la foto va a todo lo ancho. Deja lo importante a la derecha y dentro del recuadro: la izquierda queda debajo del título. Si el producto no cabe, toca Omitir y se verá la foto entera.</Texto>
         <Texto donde="Guía sobre la foto">Aquí va el texto · Siempre se ve</Texto>
         <Texto donde="Botón principal">Guardar encuadre</Texto>
         <Texto donde="Botón secundario">Omitir</Texto>
-        <Texto donde="Form, sin portada ancha">En computador se verá la foto entera. · Botón: Encuadrar para computador</Texto>
+        <Texto donde="Aviso, recorte de menos de 1440 px de ancho">Esta foto es pequeña para una pantalla grande: en computador se puede ver borrosa. (Aviso, no bloquea.)</Texto>
+        <Texto donde="Form, sin portada ancha (portada más angosta que 16:9)">En computador se verá la foto entera. · Botón: Encuadrar para computador</Texto>
+        <Texto donde="Form, sin portada ancha (portada de 16:9 o más ancha)">En computador se verá a todo lo ancho, como está. · Botón: Encuadrar para computador</Texto>
         <Texto donde="Form, con portada ancha">Miniatura 2:1 · Botón: Cambiar encuadre</Texto>
+        <Texto donde="Promo vieja sin foto original guardada">El paso usa la portada que ya está publicada como foto de partida; mismos textos.</Texto>
         <Texto donde="Al cambiar la foto">La portada ancha anterior se borra; al encuadrar la nueva portada el paso se abre otra vez.</Texto>
         <Texto donde="Al borrar la portada">Se borra también la portada ancha, sin mensaje extra.</Texto>
       </div>

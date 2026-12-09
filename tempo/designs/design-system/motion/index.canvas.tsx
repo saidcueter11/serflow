@@ -43,7 +43,7 @@ defineAsset(HeroCarousel, {
     },
     PromoConPortadaAncha: {
       props: {
-        slides: [{ src: PHOTO, alt: "Mi Tierra Querida: 2x1 en gorras", ancha: { src: PHOTO } }],
+        slides: [{ src: PHOTO, alt: "2x1 en gorras bordadas", ancha: { src: PHOTO } }],
         className: "h-[420px]",
       },
     },
