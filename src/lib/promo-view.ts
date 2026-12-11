@@ -23,7 +23,10 @@ export async function toPromoViews(promos: Promo[]): Promise<PromoView[]> {
         }),
       )
       const photos = fotos.filter((f): f is Photo => !!f)
-      return { slug: p.slug, title: p.title, description: p.description ?? null, endsAt: p.ends_at ?? null, dias: diasPromo(p.weekdays), cover: photos[0], photos: photos.slice(1) }
+      // PRI-13: la portada ancha solo llena el hero desde 48rem (hasta 1920 de ancho); si no sirve, queda la de siempre.
+      const ancha = photos[0] && p.banner_wide_url ? await fotoRemota(p.banner_wide_url, { width: 1920, widths: [1000, 1440, 1920], quality: 72 }) : null
+      const coverAncha = ancha ? { src: ancha.src, srcSet: ancha.srcSet, alt: p.title, r: +ancha.ratio.toFixed(3) } : undefined
+      return { slug: p.slug, title: p.title, description: p.description ?? null, endsAt: p.ends_at ?? null, dias: diasPromo(p.weekdays), cover: photos[0], coverAncha, photos: photos.slice(1) }
     }),
   )
 }

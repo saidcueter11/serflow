@@ -5,6 +5,7 @@ import { Thread } from "../../../../src/components/ui/Thread";
 import { Palabras } from "../../../../src/components/ui/Palabras";
 import { Code, Demo, PageFrame, PageTitle, Row } from "../Chrome";
 import { HOME_SLIDES, PROMOS_SAMPLE } from "../app-shell/portada";
+import gorrasEstante from "../../../../src/assets/images/stock/gorras-estante.jpg";
 
 export const USOS_SAMPLE = ["Uniformes para tu equipo", "Gorras con el logo de tu negocio", "Camisetas para tu evento", "Regalos con tu foto"];
 
@@ -55,6 +56,23 @@ export function BoardHeroCarousel() {
       <Row name="Con promo" description="El banner de la promo entra primero y sale la última foto.">
         <Demo label="600px">
           <HeroCarousel slides={[HOME_SLIDES[2], ...HOME_SLIDES.slice(0, 3)]} className="h-[320px] w-[600px] rounded-card" />
+        </Demo>
+      </Row>
+      <Row
+        name="Con portada ancha"
+        description="PRI-13: slide.ancha es otro recorte de la misma foto para desktop (desde 48rem, por media query del viewport). El navegador baja una sola: el celular la de src, el computador la ancha. Centrada: la mitad izquierda del recorte queda bajo el texto. En el detalle de promo (pf-promo-hero) el velo de la izquierda es propio: cubre el texto entero en px, no en %, porque la foto es del cliente y suele ser de fondo claro."
+      >
+        <Demo label="1200px · desktop">
+          <div className="pf w-[1200px]">
+            <div className="pf-v">
+              {/* En la vida real src y ancha son dos recortes (4:5 y 2:1) de la misma foto; aquí, la misma foto entera. */}
+              <HeroCarousel slides={[{ src: gorrasEstante, alt: "Gorras bordadas en un estante", ancha: { src: gorrasEstante } }]} className="pf-hero pf-promo-hero">
+                <div className="pf-hero-texto">
+                  <h1 className="pf-display">2x1 en gorras bordadas</h1>
+                </div>
+              </HeroCarousel>
+            </div>
+          </div>
         </Demo>
       </Row>
     </PageFrame>

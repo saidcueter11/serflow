@@ -29,7 +29,10 @@ export function PromoDetailPage({ promo, otras }: { promo: PromoView; otras: Pro
   const modal = promoModal(promo)
   // PRI-535: en desktop el hero mide hasta 1920 x 720; una portada más angosta que 16:9 (cuadrada, vertical) a sangre se
   // estira y solo deja ver una franja. Esa se muestra entera (pf-promo-entera en tokens.css).
-  const entera = (promo.cover?.r ?? Infinity) < 16 / 9
+  // PRI-13: con portada ancha (recorte 2:1 de la misma foto), desktop la usa a sangre y no hace falta mostrarla entera.
+  const ancha = promo.coverAncha
+  const entera = !ancha && (promo.cover?.r ?? Infinity) < 16 / 9
+  const slide = promo.cover && { ...promo.cover, sizes: portadaSizes(promo.cover.r), ancha: ancha && { src: ancha.src, srcSet: ancha.srcSet, sizes: portadaSizes(ancha.r) } }
   return (
     <div className="pf font-body text-ink">
       <main className="pf-v">
@@ -41,7 +44,7 @@ export function PromoDetailPage({ promo, otras }: { promo: PromoView; otras: Pro
             {hayOtras ? 'Volver a las promos' : 'Volver al inicio'}
           </a>
         </div>
-        <HeroCarousel slides={promo.cover ? [{ ...promo.cover, sizes: portadaSizes(promo.cover.r) }] : []} className={`pf-hero pf-promo-hero${entera ? ' pf-promo-entera' : ''}`}>
+        <HeroCarousel slides={slide ? [slide] : []} className={`pf-hero pf-promo-hero${entera ? ' pf-promo-entera' : ''}`}>
           {/* PRI-535: el resto del hero lo llena la misma portada, desenfocada y oscura (solo desktop, tokens.css). */}
           {entera && (
             <img src={promo.cover!.src} srcSet={promo.cover!.srcSet} sizes={portadaSizes(promo.cover!.r)} alt="" aria-hidden="true" className="pf-promo-fondo" />
