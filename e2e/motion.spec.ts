@@ -82,10 +82,10 @@ test('modal: while the next photo loads there is a shimmer with its shape, then 
   await expect(marco(page)).toHaveAttribute('data-cargando', '')
   await expect(marco(page).locator('.mx-brillo')).toBeVisible()
   await expect(dialog(page).locator('img.mx-foto')).toHaveCSS('opacity', '0')
-  // La forma de la foto, sin esperar a que baje.
+  // La forma del marco (4:5 fijo, PRI-22), sin esperar a que baje.
   const box = (await marco(page).boundingBox())!
   expect(box.height).toBeGreaterThan(100)
-  expect(box.width / box.height).toBeCloseTo(foto.r, 1)
+  expect(box.width / box.height).toBeCloseTo(0.8, 2)
 
   soltar()
   await expect(marco(page)).not.toHaveAttribute('data-cargando', '')

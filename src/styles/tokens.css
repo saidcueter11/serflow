@@ -349,9 +349,6 @@ li.sf-llega { animation: sf-llega var(--motion-viaje) var(--ease-premium) calc(v
 .pf-hero:has(.hero-barras) .pf-hero-texto { padding-bottom: 52px; }
 /* PRI-535: fondo desenfocado de la portada entera; solo desktop. */
 .pf-promo-fondo { display: none; position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-/* Detalle de promo (PRI-523): la portada abre el modal; el texto deja pasar el toque, el botón no. */
-.pf-promo-hero .pf-hero-texto { pointer-events: none; }
-.pf-promo-hero .pf-hero-texto a { pointer-events: auto; }
 @container pf (min-width: 48rem) {
   .pf-hero { height: 720px; }
   .pf-hero-texto { padding-bottom: 56px; gap: 20px; }
@@ -474,17 +471,16 @@ li.sf-llega { animation: sf-llega var(--motion-viaje) var(--ease-premium) calc(v
   .pf-promo-botones { flex-direction: row; }
 }
 
-/* Más fotos: siempre una fila llena. Celular: 2 de 4:5 (una sola, 4:3 a lo ancho). Desktop: hasta 4 por fila;
-   1 -> 21:9, 2 -> 4:3, 3 o 4 -> 1:1. */
-.pf-mas-fotos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--pf-g); }
-.pf-mas-fotos img { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: var(--radius-tile); background: var(--color-surface-2); }
-.pf-mas-fotos[data-n='1'] { grid-template-columns: minmax(0, 1fr); }
-.pf-mas-fotos[data-n='1'] img { aspect-ratio: 4 / 3; }
+/* Más fotos: celular 2 por fila (una sola, sola), desktop 4 por fila. PRI-22 (Said, 09-dic): tarjetas 4:5 iguales, como
+   la grilla del catálogo, con encuadre centrado sea cual sea la foto. Con menos de 4 la fila va centrada y la lista abraza
+   su fila, sin huecos a los lados. Los cqw son del ancho de la sección (pf-mas-fotos-caja). */
+.pf-mas-fotos-caja { container-type: inline-size; }
+.pf-mas-fotos { --cols: 2; display: flex; flex-wrap: wrap; justify-content: center; gap: var(--pf-g); width: fit-content; max-width: 100%; margin-inline: auto; }
+.pf-mas-fotos[data-n='1'] { --cols: 1; }
+.pf-mas-fotos li { width: calc((100cqw - (var(--cols) - 1) * var(--pf-g) - 1px) / var(--cols)); }
+.pf-mas-fotos img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; border-radius: var(--radius-tile); background: var(--color-surface-2); }
 @container pf (min-width: 48rem) {
-  .pf-mas-fotos { grid-template-columns: repeat(var(--n), minmax(0, 1fr)); }
-  .pf-mas-fotos img { aspect-ratio: 1 / 1; }
-  .pf-mas-fotos[data-n='2'] img { aspect-ratio: 4 / 3; }
-  .pf-mas-fotos[data-n='1'] img { aspect-ratio: 21 / 9; }
+  .pf-mas-fotos, .pf-mas-fotos[data-n='1'] { --cols: 4; }
 }
 
 /* Tarjetas de promo (Otras promos y la 404, PromoGrid): una debajo de otra; en desktop una fila llena. */
@@ -541,9 +537,11 @@ dialog.mx::backdrop { background: transparent; }
 .mx-prod:hover:not(:disabled) { border-color: var(--color-muted); }
 .mx-prod:disabled { opacity: 0.3; }
 
-/* El marco tiene la forma de la foto desde antes de que baje (--mx-r = ancho / alto, photo-modal.ts): nada salta al llegar. */
-.mx-marco { position: relative; flex: none; aspect-ratio: var(--mx-r, 0.8); border-radius: var(--radius-tile); }
-.mx-foto { display: block; width: 100%; height: 100%; object-fit: contain; border-radius: inherit; }
+/* PRI-22 (Said, 09-dic): el marco es 4:5 fijo, como las fotos del catálogo, sea cual sea la foto; la foto lo llena con
+   encuadre centrado. Tiene su forma desde antes de que baje la foto: nada salta al llegar ni al pasar de foto. min-height 0:
+   sin él, el mínimo automático de aspect-ratio toma el alto de una foto más angosta y estira el marco. */
+.mx-marco { position: relative; flex: none; aspect-ratio: 4 / 5; min-height: 0; border-radius: var(--radius-tile); }
+.mx-foto { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: inherit; }
 /* Esperando: el brillo sobre la superficie, en fundido para que una espera cortísima no parpadee. */
 .mx-brillo { display: none; position: absolute; inset: 0; overflow: hidden; border-radius: inherit; background: var(--color-surface-2); animation: sf-funde var(--motion-med) var(--ease-out) both; }
 .mx-marco[data-cargando] .mx-brillo { display: block; }
@@ -552,7 +550,7 @@ dialog.mx::backdrop { background: transparent; }
 @keyframes mx-entra { from { opacity: 0; transform: translateX(calc(var(--mx-dir, 0) * 32px)) } to { opacity: 1; transform: none } }
 @keyframes mx-sale { to { opacity: 0; transform: translateX(calc(var(--mx-dir, 0) * -32px)) } }
 .mx-foto.mx-entra { animation: mx-entra var(--motion-slow) var(--ease-premium); }
-.mx-saliente { position: absolute; left: 50%; top: 50%; translate: -50% -50%; object-fit: contain; border-radius: inherit; pointer-events: none; animation: mx-sale var(--motion-slow) var(--ease-premium) both; }
+.mx-saliente { position: absolute; left: 50%; top: 50%; translate: -50% -50%; object-fit: cover; border-radius: inherit; pointer-events: none; animation: mx-sale var(--motion-slow) var(--ease-premium) both; }
 /* Fotos de la misma prenda (PRI-433): un punto por foto sobre el borde de abajo, la actual en oro. */
 .mx-puntos { position: absolute; z-index: 1; bottom: 12px; left: 50%; translate: -50% 0; display: flex; gap: 6px; padding: 6px 8px; border-radius: 9999px; background: color-mix(in srgb, var(--color-primary) 70%, transparent); pointer-events: none; }
 .mx-puntos[hidden] { display: none; }
@@ -599,7 +597,7 @@ dialog.mx-sale .mx-velo { animation: mx-apaga var(--motion-vuelve) var(--ease-ou
 .mx-vecina { display: none; }
 @container (min-width: 48rem) {
   /* Tope de ancho para una foto apaisada: no pasa por debajo de las flechas (24 + 48 + 24 por lado). */
-  .mx-centro .mx-marco { align-self: center; width: min(100cqw - 2 * 96px, (100cqh - 2 * var(--mx-aire) - var(--mx-franja) - var(--mx-entre)) * var(--mx-r, 0.8)); }
+  .mx-centro .mx-marco { align-self: center; width: min(100cqw - 2 * 96px, (100cqh - 2 * var(--mx-aire) - var(--mx-franja) - var(--mx-entre)) * 0.8); }
   /* Una foto vertical es angosta: la pieza no baja de este ancho, para que el nombre quepa junto al botón. */
   .mx-pieza { min-width: min(38rem, 100cqw - 2 * 96px); }
   /* width 0 + min-width 100 %: la franja no ensancha la pieza, toma su ancho. */
@@ -621,9 +619,12 @@ dialog.mx-sale .mx-velo { animation: mx-apaga var(--motion-vuelve) var(--ease-ou
   /* La foto ocupa el ancho menos 32 por lado; de la anterior y la siguiente se ven 24 (PRI-433: con 12 no se notaban), y
      son botones. */
   .mx-pista { position: relative; flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; animation: sf-sube var(--motion-slow) var(--ease-premium) both; touch-action: pan-y; container-type: size; }
-  .mx-marco { width: min(100cqw - 64px, 100cqh * var(--mx-r, 0.8)); }
+  /* El mismo alto para todas las fotos (marco 4:5, PRI-22). Las orillas de la anterior y la siguiente tienen ese mismo alto: al deslizar,
+     la que entra no cambia de tamaño (prueba del 03-dic: 435 a 412 px). Los cq se resuelven contra .mx-pista. */
+  .mx-pista { --mx-alto: min(100cqh, (100cqw - 64px) / 0.8); }
+  .mx-marco { height: var(--mx-alto); }
   .mx-vecina { display: block; position: absolute; top: 50%; translate: 0 -50%; width: calc(100cqw - 64px); opacity: 0.6; }
-  .mx-vecina img { display: block; width: 100%; aspect-ratio: 3 / 4; object-fit: cover; border-radius: var(--radius-tile); }
+  .mx-vecina img { display: block; width: 100%; height: var(--mx-alto); object-fit: cover; border-radius: var(--radius-tile); }
   /* La orilla se ve de 24 pero se toca en 32. */
   .mx-vecina::after { content: ''; position: absolute; top: 0; bottom: 0; width: 32px; }
   .mx-vecina-ant::after { right: -8px; }
