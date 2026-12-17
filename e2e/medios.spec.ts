@@ -89,6 +89,11 @@ test.describe('con fotos y colores publicados', () => {
 
   test('sin calibrar nada: el motor lee los píxeles de la foto de la base y el tamaño sale del valor por defecto', async ({ page }) => {
     await abrirPersonaliza(page)
+    // PRI-18 (solo para el rojo): la foto de la prenda nueva tarda 6 s, como en una máquina cargada.
+    await page.route(/\/_astro\/.*\.webp$/, async (r) => {
+      await new Promise((ok) => setTimeout(ok, 6000))
+      await r.continue()
+    })
     // La que subió el cliente, sin área ni cm (las sembradas traen los suyos).
     await page.getByText('Verde', { exact: true }).click()
     await page.locator('input[type=file]').first().setInputFiles({
