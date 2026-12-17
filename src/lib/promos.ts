@@ -31,6 +31,8 @@ export type PromoView = {
   /** "Disponible martes, miércoles y jueves" (diasPromo). null = todos los días, sin etiqueta. */
   dias: string | null
   cover?: Photo
+  /** Portada ancha (PRI-13): recorte 2:1 de la misma foto que cover, solo para el hero desde 48rem. No entra al modal ni a Más fotos. */
+  coverAncha?: Photo
   photos: Photo[]
 }
 

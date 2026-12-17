@@ -174,7 +174,12 @@ export async function getActivePromos(): Promise<Promo[]> {
   if (error) throw new Error(`Failed to fetch promos: ${error.message}`)
   const promos = (data ?? []).map((promo: Promo) => {
     const fila = conFotosPropias(promo)
-    return fila.banner_url && !fotoPropia(fila.banner_url) ? { ...fila, banner_url: null } : fila
+    // PRI-13: la portada ancha se valida igual que el banner; de otro host, la promo queda sin ella.
+    return {
+      ...fila,
+      banner_url: fila.banner_url && fotoPropia(fila.banner_url) ? fila.banner_url : null,
+      banner_wide_url: fila.banner_wide_url && fotoPropia(fila.banner_wide_url) ? fila.banner_wide_url : null,
+    }
   })
   return livePromos(promos, new Date())
 }

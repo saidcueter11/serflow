@@ -30,7 +30,7 @@ const PHOTO =
 defineAsset(HeroCarousel, {
   libraries: ["Design System"],
   usageInstructions:
-    "Carrusel del hero a sangre (PRI-286): fotos que muestran el resultado (gente usando las prendas, el taller trabajando), fundido cada 6 s, zoom lento, una barra de avance por foto en el margen de la rejilla y pausa con el mouse; con reducir movimiento las fotos cambian con el fundido, sin zoom, y la barra de la que se ve está llena, sin irse llenando (PRI-563). children va encima (.pf-hero-texto: bienvenida + Button whatsapp); className pf-hero da el alto 600 / 720. La primera foto es el LCP: pásala optimizada con getImage y precárgala. Una promo activa entra primero. También es el hero del detalle de una promo (una foto, sin barras). Solo en el hero, uno por página; no lo uses como galería de productos (usa ProductCard) ni con fotos decorativas sin contexto.",
+    "Carrusel del hero a sangre (PRI-286): fotos que muestran el resultado (gente usando las prendas, el taller trabajando), fundido cada 6 s, zoom lento, una barra de avance por foto en el margen de la rejilla y pausa con el mouse; con reducir movimiento las fotos cambian con el fundido, sin zoom, y la barra de la que se ve está llena, sin irse llenando (PRI-563). children va encima (.pf-hero-texto: bienvenida + Button whatsapp); className pf-hero da el alto 600 / 720. La primera foto es el LCP: pásala optimizada con getImage y precárgala. Una promo activa entra primero. También es el hero del detalle de una promo (una foto, sin barras); si la promo tiene portada ancha, va en slide.ancha (recorte 2:1 de la misma foto, solo desde 48rem; PRI-13). Solo en el hero, uno por página; no lo uses como galería de productos (usa ProductCard) ni con fotos decorativas sin contexto.",
   variants: {
     Default: {
       props: {
@@ -38,6 +38,12 @@ defineAsset(HeroCarousel, {
           { src: PHOTO, alt: "Camisetas estampadas" },
           { src: PHOTO, alt: "Gorra bordada" },
         ],
+        className: "h-[420px]",
+      },
+    },
+    PromoConPortadaAncha: {
+      props: {
+        slides: [{ src: PHOTO, alt: "2x1 en gorras bordadas", ancha: { src: PHOTO } }],
         className: "h-[420px]",
       },
     },

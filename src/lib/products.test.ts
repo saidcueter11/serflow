@@ -18,8 +18,8 @@ const tables: Record<string, unknown[]> = {
     { product_id: 'p1', name: 'Malo', hex: 'red;background:url(x)' },
   ],
   promos: [
-    { slug: 'a', banner_url: AJENA, image_urls: [PROPIA, AJENA], ends_at: null, created_at: '2026-10-01' },
-    { slug: 'b', banner_url: PROPIA, image_urls: [], ends_at: null, created_at: '2026-10-02' },
+    { slug: 'a', banner_url: AJENA, banner_wide_url: AJENA, image_urls: [PROPIA, AJENA], ends_at: null, created_at: '2026-10-01' },
+    { slug: 'b', banner_url: PROPIA, banner_wide_url: PROPIA, image_urls: [], ends_at: null, created_at: '2026-10-02' },
   ],
 }
 
@@ -57,9 +57,10 @@ describe('fotos de otro proyecto de Supabase', () => {
   it('no llegan al build: ni productos, ni categorías, ni promos', async () => {
     expect((await getProducts()).map((p) => p.image_urls)).toEqual([[PROPIA], []])
     expect((await getCategories()).map((c) => c.image_url)).toEqual([PROPIA, null])
-    expect((await getActivePromos()).map((p) => [p.banner_url, p.image_urls])).toEqual([
-      [null, [PROPIA]],
-      [PROPIA, []],
+    // PRI-13: la portada ancha se valida igual que el banner.
+    expect((await getActivePromos()).map((p) => [p.banner_url, p.banner_wide_url, p.image_urls])).toEqual([
+      [null, null, [PROPIA]],
+      [PROPIA, PROPIA, []],
     ])
   })
 })

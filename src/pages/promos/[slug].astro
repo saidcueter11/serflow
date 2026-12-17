@@ -37,7 +37,9 @@ const offer = promoOfferSchema({ url: Astro.url.href, name: promo.title, descrip
 
 <Layout title={`${promo.title} — Serflow`} description={promo.description ?? `Campaña ${promo.title} en Serflow Cartagena.`} whatsappText={promoMensaje(promo)} ogImage={og ? { src: og, alt: promo.title } : undefined}>
   <Fragment slot="head">
-    {promo.cover && <link rel="preload" as="image" href={promo.cover.src} imagesrcset={promo.cover.srcSet} imagesizes={portadaSizes(promo.cover.r)} fetchpriority="high" />}
+    {/* PRI-13: con portada ancha, cada pantalla precarga solo la suya (la misma regla que el <source> del hero). */}
+    {promo.cover && <link rel="preload" as="image" href={promo.cover.src} imagesrcset={promo.cover.srcSet} imagesizes={portadaSizes(promo.cover.r)} media={promo.coverAncha && '(max-width: 47.99rem)'} fetchpriority="high" />}
+    {promo.coverAncha && <link rel="preload" as="image" href={promo.coverAncha.src} imagesrcset={promo.coverAncha.srcSet} imagesizes={portadaSizes(promo.coverAncha.r)} media="(min-width: 48rem)" fetchpriority="high" />}
     <script type="application/ld+json" set:html={jsonLd(offer)} />
   </Fragment>
   <PromoDetailPage promo={promo} otras={otras} />

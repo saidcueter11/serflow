@@ -49,11 +49,14 @@ const equipos = (p) =>
     description: 'Desde 10 camisetas con nombre y número.',
     sort_order: 2,
     image_urls: [p[2], p[3], p[4]],
+    // PRI-13: portada ancha de otro host: el sitio la descarta y la promo se ve como sin ella.
+    banner_wide_url: FOTO_AJENA,
   })
 
-// PRI-538: solo aplica un día que nunca es el del build, y sale igual.
+// PRI-538: solo aplica un día que nunca es el del build, y sale igual. PRI-13: tiene portada ancha (otra foto real, para
+// distinguirla de la portada en el E2E).
 const ninos = (p, now) =>
-  row({ slug: 'e2e-gorras-ninos', title: 'Gorras para niños con su nombre', weekdays: [otroDia(now)], sort_order: 3, image_urls: [p[5]] })
+  row({ slug: 'e2e-gorras-ninos', title: 'Gorras para niños con su nombre', weekdays: [otroDia(now)], sort_order: 3, image_urls: [p[5]], banner_wide_url: p[1] })
 
 // Categoría activa sin productos (e2e/catalogo.spec.ts): la galería muestra el estado vacío.
 const vacia = {

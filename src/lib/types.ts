@@ -47,6 +47,8 @@ export interface Promo {
   title: string
   description: string | null
   banner_url: string | null
+  /** Portada ancha (PRI-13): recorte 2:1 de la misma foto que la portada, para el hero desde 48rem. null = sin ella. */
+  banner_wide_url?: string | null
   image_urls: string[]
   is_active: boolean
   /** Fin de la promo; null = sin fecha de cierre. */
