@@ -85,7 +85,10 @@ test.describe('1 · foto que crece', () => {
 
   test('with the thumbnail not downloaded yet, the shimmer shows instead', async ({ page }) => {
     await page.route('**/*.webp', () => {})
-    await page.goto(PROMOS, { waitUntil: 'commit' })
+    // Red lenta también para el JS (#10): tocar antes de que corra el script del modal abre la ficha de la promo, no el modal.
+    await page.route('**/_astro/*.js', (r) => setTimeout(() => r.continue(), 1000))
+    // Las .webp quedan colgadas, así que 'load' no llega; DOMContentLoaded sí, y llega después de correr el script del modal (módulo diferido).
+    await page.goto(PROMOS, { waitUntil: 'domcontentloaded' })
     await tiles(page).first().click()
     await expect(marco(page).locator('.mx-mini')).toHaveCount(0)
     await expect(marco(page).locator('.mx-brillo')).toBeVisible()
