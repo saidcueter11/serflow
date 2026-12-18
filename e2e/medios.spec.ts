@@ -89,6 +89,11 @@ test.describe('con fotos y colores publicados', () => {
 
   test('sin calibrar nada: el motor lee los píxeles de la foto de la base y el tamaño sale del valor por defecto', async ({ page }) => {
     await abrirPersonaliza(page)
+    // PRI-18 (solo para el rojo): la foto de la prenda nueva tarda 6 s, como en una máquina cargada.
+    await page.route(/\/_astro\/.*\.webp$/, async (r) => {
+      await new Promise((ok) => setTimeout(ok, 6000))
+      await r.continue()
+    })
     // La que subió el cliente, sin área ni cm (las sembradas traen los suyos).
     await page.getByText('Verde', { exact: true }).click()
     await page.locator('input[type=file]').first().setInputFiles({
@@ -97,7 +102,8 @@ test.describe('con fotos y colores publicados', () => {
       // Un PNG de 1 × 1, rojo.
       buffer: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8DwHwAFBQIAX8jx0gAAAABJRU5ErkJggg==', 'base64'),
     })
-    await expect(page.getByRole('group', { name: /Tu diseño, unos \d+ cm de ancho/ })).toBeVisible()
+    // PRI-18: el diseño sale cuando baja la foto de la prenda nueva (mientras, "cargando"); en CI cargado tarda más de 5 s.
+    await expect(page.getByRole('group', { name: /Tu diseño, unos \d+ cm de ancho/ })).toBeVisible({ timeout: 15_000 })
     await expect.poll(() => page.locator('.pf-pz-vista canvas').evaluate((c: HTMLCanvasElement) => c.toDataURL())).toMatch(/^data:image/)
   })
 })
